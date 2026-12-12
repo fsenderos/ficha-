@@ -1,0 +1,191 @@
+rules_version = '2';
+// FICHA · reglas de seguridad de Firestore.
+// Pégalas en Firebase → Firestore Database → Reglas → Publicar.
+//
+// Quién puede qué:
+//  - Cualquiera con cuenta puede crear su primer grupo (y ahí empieza su prueba Premium de 7 días).
+//  - Solo los miembros de un grupo pueden ver sus jugadores, mesas, Registro y Ranking.
+//  - Para unirse a un grupo hace falta un código de invitación vigente.
+//  - Tomar el control de una mesa, crear mesas y usar el Round Robin requieren Premium
+//    (Pase de pago único: users/{uid}.pass.active == true, o prueba de 7 días vigente).
+//  - El candado de mesa se libera solo tras 20 minutos sin actividad.
+// Nadie puede darse Premium a sí mismo: el campo "pass" solo se escribe desde la consola de Firebase
+// (o desde un servidor de pagos), nunca desde la app.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- utilidades ----------
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function root() { return /databases/$(database)/documents; }
+    function userRef(u) { return /databases/$(database)/documents/users/$(u); }
+    function groupRef(g) { return /databases/$(database)/documents/groups/$(g); }
+    function memberRef(g, u) { return /databases/$(database)/documents/groups/$(g)/members/$(u); }
+    function playerRef(g, p) { return /databases/$(database)/documents/groups/$(g)/players/$(p); }
+    function mesaRef(g, m) { return /databases/$(database)/documents/groups/$(g)/mesas/$(m); }
+
+    function isMember(g) { return signedIn() && exists(memberRef(g, me())); }
+    function isAdmin(g) { return isMember(g) && get(memberRef(g, me())).data.role == 'admin'; }
+
+    // Premium = Pase de pago único activo, o prueba de 7 días vigente
+    function isPremium(u) {
+      return exists(userRef(u)) && (
+        (get(userRef(u)).data.get('pass', null) != null && get(userRef(u)).data.pass.active == true)
+        || (get(userRef(u)).data.get('trialStart', null) != null
+            && get(userRef(u)).data.trialStart + duration.value(7, 'd') > request.time));
+    }
+
+    // ---------- candado de mesa (20 min) ----------
+    function stale(l) { return l.beat + duration.value(20, 'm') < request.time; }
+    function lockFree(m) { return m.lock == null || stale(m.lock); }
+    function holds(m) { return m.lock != null && m.lock.uid == me() && !stale(m.lock); }
+    function owns(g, p, u) { return exists(playerRef(g, p)) && get(playerRef(g, p)).data.get('uid', null) == u; }
+    function plays(g, m, u) {
+      return owns(g, m.teamA[0], u) || owns(g, m.teamA[1], u) || owns(g, m.teamB[0], u) || owns(g, m.teamB[1], u);
+    }
+    function onlyChanges(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+    function newLock() { return request.resource.data.lock; }
+    function sameLease() {
+      return newLock() != null
+        && newLock().uid == resource.data.lock.uid
+        && newLock().name == resource.data.lock.name
+        && newLock().since == resource.data.lock.since
+        && newLock().beat == request.time;
+    }
+    // Tomar el control: el primero gana (si otro ya lo tiene, la escritura falla)
+    function takeLock(g) {
+      return onlyChanges(['lock'])
+        && lockFree(resource.data)
+        && newLock() != null
+        && newLock().keys().hasOnly(['uid', 'name', 'since', 'beat'])
+        && newLock().uid == me()
+        && newLock().since == request.time
+        && newLock().beat == request.time
+        && isPremium(me())
+        && (plays(g, resource.data, me()) || isAdmin(g));
+    }
+    function beat() { return onlyChanges(['lock']) && holds(resource.data) && sameLease(); }
+    function releaseOwn() { return onlyChanges(['lock']) && holds(resource.data) && request.resource.data.lock == null; }
+    function adminRevoke(g) { return isAdmin(g) && onlyChanges(['lock']) && request.resource.data.lock == null; }
+    function adminAssign(g) {
+      return isAdmin(g) && onlyChanges(['lock'])
+        && newLock() != null
+        && newLock().keys().hasOnly(['uid', 'name', 'since', 'beat'])
+        && newLock().since == request.time && newLock().beat == request.time
+        && exists(memberRef(g, newLock().uid))
+        && isPremium(newLock().uid)
+        && plays(g, resource.data, newLock().uid);
+    }
+    // Solo el anotador escribe manos y totales. Al terminar, el candado se borra en la MISMA escritura.
+    function score() {
+      return holds(resource.data)
+        && onlyChanges(['hands', 'totalA', 'totalB', 'status', 'lock'])
+        && (
+          (request.resource.data.status == 'done' && request.resource.data.lock == null)
+          || (request.resource.data.status == 'live' && sameLease())
+        );
+    }
+
+    // ---------- cuentas de usuario ----------
+    match /users/{u} {
+      allow get: if signedIn();
+      allow create: if signedIn() && me() == u
+        && request.resource.data.keys().hasOnly(['displayName', 'groupsCreated'])
+        && request.resource.data.groupsCreated == 0;
+      allow update: if signedIn() && me() == u && (
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName'])
+        || (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['groupsCreated', 'trialStart'])
+          && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['groupsCreated'])
+              || request.resource.data.groupsCreated == resource.data.groupsCreated + 1)
+          && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['trialStart'])
+              || (!('trialStart' in resource.data) && request.resource.data.trialStart == request.time))
+        ));
+      allow delete: if false;
+
+      match /memberships/{g} {
+        allow read: if signedIn() && me() == u;
+        allow create: if signedIn() && me() == u && existsAfter(memberRef(g, u));
+        allow delete: if signedIn() && me() == u;
+      }
+    }
+
+    // ---------- invitaciones ----------
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && isAdmin(request.resource.data.gid);
+      allow update: if signedIn() && isAdmin(resource.data.gid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active']);
+    }
+
+    // ---------- grupos ----------
+    match /groups/{g} {
+      allow read: if isMember(g);
+      // Gratis: 1 grupo. Premium (o prueba): varios. Se cuenta en users/{uid}.groupsCreated dentro del mismo lote.
+      allow create: if signedIn() && request.resource.data.ownerId == me()
+        && (get(userRef(me())).data.get('groupsCreated', 0) == 0 || isPremium(me()))
+        && getAfter(userRef(me())).data.groupsCreated == get(userRef(me())).data.get('groupsCreated', 0) + 1;
+      allow update: if isAdmin(g);
+      allow delete: if false;
+
+      match /members/{u} {
+        allow read: if isMember(g);
+        allow create: if signedIn() && me() == u && (
+          (request.resource.data.role == 'admin' && !exists(groupRef(g)) && getAfter(groupRef(g)).data.ownerId == me())
+          || (request.resource.data.role == 'member'
+              && request.resource.data.keys().hasOnly(['role', 'name', 'joinedAt', 'code'])
+              && exists(/databases/$(database)/documents/invites/$(request.resource.data.code))
+              && get(/databases/$(database)/documents/invites/$(request.resource.data.code)).data.gid == g
+              && get(/databases/$(database)/documents/invites/$(request.resource.data.code)).data.active == true)
+        );
+        allow update: if isAdmin(g);
+        allow delete: if isAdmin(g) || me() == u;
+      }
+
+      match /players/{p} {
+        allow read: if isMember(g);
+        allow create: if isAdmin(g) || (isMember(g) && request.resource.data.uid == me());
+        allow update: if isAdmin(g) || (isMember(g) && resource.data.uid == null && request.resource.data.uid == me()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid']));
+        allow delete: if isAdmin(g);
+      }
+
+      match /mesas/{m} {
+        allow read: if isMember(g);
+        allow create: if isAdmin(g) && isPremium(me())
+          && request.resource.data.status == 'live' && request.resource.data.lock == null;
+        allow delete: if isAdmin(g);
+        allow update: if isMember(g) && resource.data.status == 'live'
+          && (takeLock(g) || beat() || releaseOwn() || adminRevoke(g) || adminAssign(g) || score());
+      }
+
+      match /games/{id} {
+        allow read: if isMember(g);
+        // La crea el anotador que tiene el candado, en el mismo lote en que la mesa pasa a "done"
+        allow create: if isMember(g) && request.resource.data.mesaId == id && request.resource.data.scorer == me()
+          && request.resource.data.saved == false
+          && exists(mesaRef(g, id))
+          && get(mesaRef(g, id)).data.lock != null
+          && get(mesaRef(g, id)).data.lock.uid == me()
+          && !stale(get(mesaRef(g, id)).data.lock)
+          && getAfter(mesaRef(g, id)).data.status == 'done';
+        allow update: if isAdmin(g) && (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['saved', 'savedAt']) || isPremium(me()));
+        allow delete: if isAdmin(g) && resource.data.saved == false;
+      }
+
+      match /rrs/{r} {
+        allow read: if isMember(g);
+        allow create: if isAdmin(g) && isPremium(me());
+        allow update, delete: if isAdmin(g);
+      }
+
+      match /presence/{u} {
+        allow read: if isMember(g);
+        allow write: if isMember(g) && me() == u
+          && request.resource.data.keys().hasOnly(['seen'])
+          && request.resource.data.seen == request.time;
+      }
+    }
+  }
+}
