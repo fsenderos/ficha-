@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FICHA · Anotador de dominó de parejas</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f1720">
+<meta name="application-name" content="FICHA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FICHA">
+<style>
+:root{--bg:#0f1720;--card:#182430;--line:#2a3a4a;--txt:#eef3f7;--muted:#9fb2c1;--accent:#3ba776;--gold:#e0a13a;--red:#d9534f;color-scheme:dark;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
+body{padding-bottom:env(safe-area-inset-bottom,0);}
+a{color:var(--gold);cursor:pointer;text-decoration:underline;}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top,0px)) 14px 6px;}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
+.brand{display:flex;align-items:center;gap:9px;min-width:0;}
+.brandlogo{width:38px;height:38px;border-radius:10px;flex:none;box-shadow:0 0 0 1px rgba(212,185,120,.55),0 2px 8px rgba(0,0,0,.45);}
+.brandtxt{display:flex;flex-direction:column;line-height:1.05;min-width:0;}
+.brandname{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:24px;letter-spacing:.14em;background:linear-gradient(180deg,#F1E2B0 0%,#C9A860 55%,#9C7B38 100%);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.brandsub{font-size:9.5px;color:#C9B98A;white-space:nowrap;margin-top:2px;}
+.right{display:flex;gap:6px;align-items:center;}
+.planchip{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:5px 9px;background:var(--card);color:var(--muted);white-space:nowrap;}
+.planchip.premium{color:#9be3bf;border-color:#2c6b4c;} .planchip.trial{color:#f6dd96;border-color:#a9852f;}
+.iconbtn{background:var(--card);border:1px solid var(--line);color:var(--txt);width:34px;height:34px;border-radius:50%;font-size:16px;font-weight:700;}
+.grouprow{display:flex;align-items:center;gap:8px;margin:2px 0 8px;}
+.grouprow .gname{flex:1;font-weight:700;font-size:15px;color:var(--gold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tabs{display:flex;gap:4px;background:var(--card);border-radius:12px;padding:4px;overflow-x:auto;}
+.tab{flex:1;text-align:center;padding:9px 6px;border-radius:9px;font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap;border:none;background:transparent;font-family:inherit;}
+.tab.on{background:var(--accent);color:#fff;font-weight:700;}
+main{max-width:640px;margin:0 auto;padding:12px 14px 70px;}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:12px;}
+.ttl{font-size:13px;font-weight:700;color:var(--gold);margin:0 0 8px;}
+.muted{color:var(--muted);font-size:12px;} p{margin:6px 0;} h2{margin:0 0 8px;font-size:18px;}
+.center{text-align:center;}
+button{font-family:inherit;border:none;border-radius:10px;cursor:pointer;font-weight:600;font-size:14px;}
+button:disabled{opacity:.5;cursor:default;}
+.btn{background:#101a24;color:var(--gold);border:1px solid var(--line);padding:10px 13px;}
+.btn.primary{background:var(--accent);color:#fff;border:none;width:100%;padding:13px;font-size:15px;}
+.btn.google{background:#fff;color:#222;width:100%;padding:13px;font-size:15px;border:none;}
+.btn.danger{color:#f28b8b;} .btn.full{width:100%;}
+.mini{background:#101a24;color:var(--txt);border:1px solid var(--line);padding:6px 9px;font-size:12px;} .mini.warn{color:#f0c968;}
+input[type=text],input[type=email],input[type=password],input[type=number]{width:100%;padding:11px;border-radius:9px;border:1px solid #374151;background:#1E2129;color:#F3F4F6;font-size:15px;font-family:inherit;margin:4px 0;}
+label{display:block;font-size:11px;color:var(--muted);margin:8px 0 3px;}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;} .row>*{flex:1;} .row.auto>*{flex:none;}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--muted);margin:8px 0;} .chk input{width:auto;margin-top:2px;}
+.cselbtn{display:block;width:100%;text-align:left;font-size:15px;font-weight:500;padding:10px 36px 10px 10px;border-radius:9px;border:1px solid #374151;background-color:#1E2129;color:#F3F4F6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5L7 7l5.5-5.5' fill='none' stroke='%23E5E7EB' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;background-size:14px 9px;}
+.cselbtn.ph{color:#9CA3AF;} .cselbtn:hover{background-color:#2D323E;}
+.chips{display:flex;flex-wrap:wrap;gap:6px;} .chip{background:#101a24;color:var(--txt);border:1px solid var(--line);padding:7px 10px;font-size:13px;border-radius:999px;} .chip.on{border-color:var(--accent);color:#9be3bf;font-weight:700;} .chip.off{opacity:.45;}
+table{width:100%;border-collapse:collapse;font-size:12.5px;} th,td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left;} th{color:var(--muted);font-weight:600;}
+table.stat th:not(:first-child),table.stat td:not(:first-child){text-align:center;} .wrap-x{overflow-x:auto;}
+.pill{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;} .pill.sencillo{background:#254a3a;color:#7fe0b8;} .pill.doble{background:#4a3d1a;color:#f0c968;} .pill.triple{background:#4a1e1e;color:#f28b8b;}
+.empty{text-align:center;color:var(--muted);padding:18px 0;font-size:13px;}
+.notice{background:#14281f;border:1px solid #2c6b4c;color:#9be3bf;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:10px;}
+.freemium{background:#3a2e12;border:1px solid #6b5420;color:#f1d98f;border-radius:10px;padding:9px 11px;font-size:12.5px;margin:8px 0;}
+.lock{display:block;border-radius:12px;padding:10px 12px;font-size:14px;border:1px solid;}
+.lock span{display:block;margin-top:3px;font-size:12px;opacity:.9;font-weight:400;}
+.lock.free{background:#14281f;border-color:#2c6b4c;color:#9be3bf;} .lock.mine{background:#3a2e12;border-color:#a9852f;color:#f6dd96;} .lock.other{background:#3a1d1d;border-color:#8b3a3a;color:#f6a8a8;} .lock.exp{background:#3d2a12;border-color:#a8691f;color:#f6c690;} .lock.done{background:#1c2a3a;border-color:#3d5f87;color:#a9cdf2;}
+.take{width:100%;margin-top:10px;padding:16px;font-size:17px;background:linear-gradient(180deg,#46bd86,#2f9768);color:#fff;box-shadow:0 4px 14px rgba(59,167,118,.35);}
+.take.locked{background:linear-gradient(180deg,#5a5f66,#42464c);box-shadow:none;color:#e5e7eb;}
+.score{display:flex;gap:8px;margin:10px 0;} .score>div{flex:1;background:#101a24;border-radius:10px;padding:8px;text-align:center;} .score .n{font-size:26px;font-weight:800;} .score .t{font-size:11px;color:var(--muted);}
+.players{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;font-size:12px;align-items:center;} .pl{background:#101a24;border:1px solid var(--line);border-radius:999px;padding:4px 9px;} .pl.noapp{opacity:.6;} .vs{color:var(--muted);}
+.ev{font-size:12px;padding:5px 0;border-top:1px solid var(--line);} .ev:first-child{border-top:none;}
+.hero{text-align:center;padding:calc(34px + env(safe-area-inset-top,0px)) 20px 8px;} .hero img{width:96px;height:96px;border-radius:22px;box-shadow:0 0 0 1px rgba(212,185,120,.55),0 6px 22px rgba(0,0,0,.5);} .hero h1{margin:12px 0 2px;font-family:Georgia,serif;letter-spacing:.16em;font-size:34px;background:linear-gradient(180deg,#F1E2B0,#C9A860 55%,#9C7B38);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.big{font-size:30px;letter-spacing:.2em;font-weight:800;text-align:center;background:#101a24;border:1px dashed var(--gold);border-radius:12px;padding:14px;margin:10px 0;color:var(--gold);}
+details.sec{background:#101a24;border:1px solid var(--line);border-radius:12px;padding:0 12px;margin:8px 0;} details.sec summary{cursor:pointer;font-weight:700;padding:12px 0;color:var(--gold);font-size:14px;} details.sec div.body{padding:0 0 12px;font-size:13px;line-height:1.5;color:#d5dee6;} .body ul,.body ol{padding-left:18px;margin:6px 0;} .body li{margin:4px 0;}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);display:none;align-items:center;justify-content:center;padding:16px;z-index:50;} .modal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;max-width:380px;width:100%;max-height:90vh;overflow-y:auto;} .modal.wide{max-width:560px;}
+#pickOverlay{z-index:55;} .picklist{max-height:60vh;overflow-y:auto;border:1px solid #374151;border-radius:10px;background:#1E2129;} .pickitem{display:flex;justify-content:space-between;align-items:center;width:100%;padding:14px;border:none;border-bottom:1px solid #374151;border-radius:0;background:#1E2129;color:#F3F4F6;font-size:16px;font-weight:500;text-align:left;} .pickitem:last-child{border-bottom:none;} .pickitem:hover{background:#2D323E;} .pickitem.on{background:#2D323E;color:#fff;} .pickitem.dis{opacity:.4;} .pickdot{color:var(--accent);margin-left:12px;}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#1E2129;border:1px solid #4B5563;color:#F3F4F6;padding:10px 16px;border-radius:14px;font-size:13px;max-width:92%;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s;z-index:70;} .toast.show{opacity:1;}
+.over{color:var(--red);} .legal{font-size:11px;color:var(--muted);text-align:center;margin:16px 6px;line-height:1.45;}
+
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="toast" id="toast"></div>
+<div class="overlay" id="overlay"></div>
+<div class="overlay" id="pickOverlay"></div>
+<noscript>FICHA necesita JavaScript para funcionar.</noscript>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, collection, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+/* ============================================================
+   CONFIGURACIÓN DE FIREBASE (identificadores públicos de tu proyecto, no son contraseñas)
+   ============================================================ */
+const firebaseConfig = {
+  apiKey: "AIzaSyCEEOjL0BdbwR0D1mW6dYtu84BkrOyh4Mc",
+  authDomain: "ficha-6465e.firebaseapp.com",
+  projectId: "ficha-6465e",
+  storageBucket: "ficha-6465e.firebasestorage.app",
+  messagingSenderId: "473227281269",
+  appId: "1:473227281269:web:176640c48ec86f63e0c93c"
+};
+
+/* ============================================================
+   CONSTANTES DEL PRODUCTO (cámbialas aquí)
+   ============================================================ */
+const T = Object.assign({
+  lease: 20*60*1000,     // el candado se libera tras 20 min sin actividad
+  beat: 30*1000,         // latido del anotador y de presencia
+  presence: 90*1000,     // "app abierta" = visto en los últimos 90 s
+  watch: 2000,           // revisión de candados vencidos
+  trialDays: 7           // prueba Premium
+}, (typeof window!=='undefined' && window.__FICHA_TEST__) || {});
+const PRICE = '$49 MXN';
+const PURCHASE_ENABLED = false;      // cuando conectes Google Play Billing, cambia a true y llama a startPurchase()
+const LOGO = 'data:image/png;base64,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';
+
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const db = getFirestore(fbApp);
+
+/* ============================================================
+   UTILIDADES
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad2 = n => String(n).padStart(2,'0');
+const tms = x => (x && typeof x.toMillis==='function') ? x.toMillis() : (typeof x==='number' ? x : null);
+const DAY_CUT = 6*3600*1000;                                       // lo jugado hasta las 6:00 AM cuenta para el día anterior
+const dateKey = ms => { const d=new Date(ms-DAY_CUT); return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`; };
+const yearOf = ms => new Date(ms).getFullYear();
+const timeOf = ms => new Date(ms).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+const dayLabel = k => new Date(k+'T12:00:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const newId = () => (crypto.randomUUID ? crypto.randomUUID().replace(/-/g,'').slice(0,20) : String(Date.now())+Math.random().toString(36).slice(2,8));
+const mmss = ms => { const s=Math.max(0,Math.round(ms/1000)); return `${Math.floor(s/60)}:${pad2(s%60)}`; };
+const ago = ms => { const s=Math.max(0,Math.round(ms/1000)); return s<60 ? `hace ${s} s` : `hace ${Math.floor(s/60)} min`; };
+
+/* ============================================================
+   ESTADO
+   ============================================================ */
+const S = {
+  user:null, userDoc:null, ships:[], ready:false,
+  gid:null, group:null, members:[], players:[], mesas:[], games:[], rrs:[], presence:{},
+  tab:'partida', unsubs:[], skew:0, lastBeatLocal:0, notices:[], prevLock:{}, prevDone:{},
+  form:{ a1:'',a2:'',b1:'',b2:'', limit:100, friendly:false, bet:false },
+  drafts:{}, histDay:null, rankYear:null,
+  rr:{ open:false, sel:new Set(), limit:100, friendly:false, bet:false },
+  authMode:'login', pendingJoin:null, dismissLink:false
+};
+const nowS = () => Date.now() + S.skew;                            // hora del servidor estimada
+const me = () => S.user && S.user.uid;
+const myName = () => (S.user && (S.user.displayName || (S.user.email||'').split('@')[0])) || 'Jugador';
+const isAdmin = () => { const m=S.members.find(x=>x.id===me()); if(m) return m.role==='admin'; const sh=S.ships.find(x=>x.id===S.gid); return !!sh && sh.role==='admin'; };
+
+/* ---------- Plan: gratis · prueba de 7 días · Premium (pago único) ---------- */
+function plan(){
+  const u = S.userDoc || {};
+  if(u.pass && u.pass.active===true) return { kind:'premium', label:'Premium ✓' };
+  if('trialStart' in u){
+    const ts = tms(u.trialStart);
+    if(ts===null) return { kind:'trial', label:`Prueba · ${T.trialDays} d`, days:T.trialDays };
+    const left = ts + T.trialDays*864e5 - nowS();
+    if(left>0) return { kind:'trial', label:`Prueba · ${Math.ceil(left/864e5)} d`, days:Math.ceil(left/864e5) };
+    return { kind:'expired', label:'Gratis' };
+  }
+  return { kind:'free', label:'Gratis' };
+}
+const isPremium = () => { const k=plan().kind; return k==='premium' || k==='trial'; };
+
+/* ============================================================
+   REGLAS DEL JUEGO
+   ============================================================ */
+function resultType(wp, limit){
+  const half=(limit||100)/2;
+  if(wp===0) return {type:'triple',mult:3};
+  if(wp<=half) return {type:'doble',mult:2};
+  return {type:'sencillo',mult:1};
+}
+function statsFrom(list){
+  const s={};
+  list.forEach(g=>{
+    const W=g.losingTeam==='A'?g.teamB:g.teamA, L=g.losingTeam==='A'?g.teamA:g.teamB;
+    [...W,...L].forEach(p=>{ if(!s[p]) s[p]={jugados:0,ganados:0,perdidos:0,puntos:0}; s[p].jugados++; });
+    W.forEach(p=>{ s[p].ganados++; s[p].puntos+=g.mult; });
+    L.forEach(p=>{ s[p].perdidos++; s[p].puntos-=g.mult; });
+  });
+  return Object.keys(s).map(p=>Object.assign({p},s[p])).sort((a,b)=>b.puntos-a.puntos||b.ganados-a.ganados);
+}
+const statRows = (rows,pct) => rows.map(r=>`<tr><td>${esc(r.p)}</td><td>${r.jugados}</td><td>${r.ganados}</td><td>${r.perdidos}</td>${pct?`<td>${Math.round(100*r.ganados/r.jugados)}%</td>`:''}<td><b>${r.puntos>0?'+':''}${r.puntos}</b></td></tr>`).join('');
+// Cuando alguien pasa del límite pierde; se calcula quién gana y con cuántos puntos
+function outcome(totalA,totalB,limit){
+  const bA=totalA>limit, bB=totalB>limit;
+  if(!(bA||bB)) return null;
+  let losing, wp;
+  if(bA&&bB){ losing=totalA>=totalB?'A':'B'; wp=0; } else if(bA){ losing='A'; wp=totalB; } else { losing='B'; wp=totalA; }
+  return Object.assign({ losingTeam:losing, winnerPoints:wp }, resultType(wp,limit));
+}
+
+/* ---------- Candado de mesa (mismo criterio que firestore.rules) ---------- */
+function lockSt(m){
+  if(m.status!=='live') return { state:'closed' };
+  const l=m.lock; if(!l) return { state:'free' };
+  const beat = tms(l.beat); const idle = nowS() - (beat===null ? nowS() : beat);
+  return idle > T.lease ? { state:'expired', holder:l, idleMs:idle } : { state:'held', holder:l, idleMs:idle, msLeft:T.lease-idle };
+}
+const playerName = (m,pid) => (m.names && m.names[pid]) || (S.players.find(p=>p.id===pid)||{}).name || '?';
+const teamNames = (m,ids) => ids.map(id=>playerName(m,id));
+const myPids = () => S.players.filter(p=>p.uid===me()).map(p=>p.id);
+const iPlay = m => { const mine=myPids(); return [...m.teamA,...m.teamB].some(id=>mine.includes(id)); };
+const present = uid => { if(!uid) return false; const p=S.presence[uid]; const ms=p && tms(p.seen); return ms!==null && ms!==undefined && (nowS()-ms) <= T.presence; };
+
+/* ============================================================
+   ROUND ROBIN: cada pareja de compañeros juega una sola vez
+   ============================================================ */
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function rrCircle(n){
+  const N = n%2 ? n+1 : n, rounds=[];
+  for(let r=0;r<N-1;r++){
+    const pairs=[[N-1, r]];
+    for(let i=1;i<N/2;i++) pairs.push([(r+i)%(N-1), (r-i+N-1)%(N-1)]);
+    rounds.push(pairs.filter(p=>p[0]<n && p[1]<n));
+  }
+  return rounds;
+}
+function rrPack(n, s, budgetMs){
+  const E=n*(n-1)/2, target=E%2, minRounds=Math.ceil((E-target)/s);
+  let best=null, bestScore=Infinity; const t0=Date.now();
+  for(let att=0; att<3000; att++){
+    if(best && (bestScore<=target*1000+minRounds || Date.now()-t0>budgetMs)) break;
+    const rem=Array.from({length:n},()=>Array(n).fill(true)); for(let i=0;i<n;i++) rem[i][i]=false;
+    const deg=Array(n).fill(n-1); let left=E; const rounds=[];
+    while(left>=2){
+      const free=new Set(Array.from({length:n},(_,i)=>i)); const pairs=[];
+      while(pairs.length<s){
+        const fl=[...free];
+        const cand=fl.filter(v=>deg[v]>0 && fl.some(w=>w!==v && rem[v][w]));
+        if(!cand.length) break;
+        const md=Math.max(...cand.map(v=>deg[v])), tops=cand.filter(v=>deg[v]===md);
+        const u=tops[Math.floor(Math.random()*tops.length)];
+        const nb=fl.filter(w=>w!==u && rem[u][w]), mdn=Math.max(...nb.map(w=>deg[w]));
+        const nt=nb.filter(w=>deg[w]===mdn), v=nt[Math.floor(Math.random()*nt.length)];
+        pairs.push([u,v]); free.delete(u); free.delete(v);
+      }
+      if(pairs.length%2) pairs.pop();
+      if(pairs.length<2) break;
+      pairs.forEach(([a,b])=>{ rem[a][b]=rem[b][a]=false; deg[a]--; deg[b]--; left--; });
+      rounds.push(pairs);
+    }
+    const score=left*1000+rounds.length;
+    if(score<bestScore){
+      const unplayed=[]; for(let i=0;i<n;i++) for(let j=i+1;j<n;j++) if(rem[i][j]) unplayed.push([i,j]);
+      bestScore=score; best={ rounds, unplayed };
+    }
+  }
+  return best;
+}
+function rrGroup(pairs, oc){
+  const key=(a,b)=>a<b?a+'|'+b:b+'|'+a;
+  let best=null, bestCost=Infinity; const tries = pairs.length<=2 ? 1 : 150;
+  for(let t=0;t<tries;t++){
+    const pr=shuffle(pairs.slice()); let cost=0; const ms=[];
+    for(let i=0;i<pr.length;i+=2){ const A=pr[i], B=pr[i+1]; A.forEach(x=>B.forEach(y=>{ const v=oc[key(x,y)]||0; cost+=v*v; })); ms.push([A,B]); }
+    if(cost<bestCost){ bestCost=cost; best=ms; } if(cost===0) break;
+  }
+  best.forEach(([A,B])=>A.forEach(x=>B.forEach(y=>{ const kk=key(x,y); oc[kk]=(oc[kk]||0)+1; })));
+  return { ms:best, cost:bestCost };
+}
+function autoRR(players){   // players: lista de ids de jugador
+  const n=players.length, k=Math.floor(n/4), s=2*k;
+  const exact=(n%2===0 && n/2===s) || (n%2===1 && (n-1)/2===s);
+  const base = exact ? { rounds:rrCircle(n), unplayed:[] } : rrPack(n, s, 800);
+  const t0=Date.now(); let best=null, bestCost=Infinity;
+  for(let att=0; att<40; att++){
+    if(best && Date.now()-t0>400) break;
+    const perm=shuffle(players.slice()), oc={}; let cost=0; const rounds=[];
+    base.rounds.forEach(pairs=>{
+      const named=pairs.map(p=>[perm[p[0]], perm[p[1]]]);
+      const g=rrGroup(named, oc); cost+=g.cost;
+      const playing=new Set(); named.forEach(p=>{ playing.add(p[0]); playing.add(p[1]); });
+      rounds.push({ matches:g.ms.map(m=>({ a:m[0].slice(), b:m[1].slice() })), rest:players.filter(x=>!playing.has(x)) });
+    });
+    if(cost<bestCost){ bestCost=cost; best={ rounds, unplayed:base.unplayed.map(p=>({ a:perm[p[0]], b:perm[p[1]] })) }; }
+    if(cost===0) break;
+  }
+  return best;
+}
+
+/* ============================================================
+   UTILIDADES DE INTERFAZ
+   ============================================================ */
+let toastT;
+function toast(msg){ const el=$('#toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('show'),3200); }
+const plain = h => String(h).replace(/<[^>]+>/g,'');
+function showModal(html,wide){ const o=$('#overlay'); o.innerHTML=`<div class="modal${wide?' wide':''}">${html}</div>`; o.style.display='flex'; }
+function closeModal(){ const o=$('#overlay'); o.style.display='none'; o.innerHTML=''; }
+const PICK={};
+function openPick(title,items,value,cb){
+  const ov=$('#pickOverlay'); PICK.items=items; PICK.cb=cb;
+  ov.innerHTML=`<div class="modal"><p class="ttl">${esc(title)}</p><div class="picklist">${items.map((it,i)=>`<button type="button" class="pickitem${it.value===value?' on':''}${it.disabled?' dis':''}" data-pick="${i}" ${it.disabled?'disabled':''}><span>${esc(it.label)}</span><span class="pickdot">${it.value===value?'●':'○'}</span></button>`).join('')}</div><button class="btn full" style="margin-top:12px" data-act="closePick">Cancelar</button></div>`;
+  ov.style.display='flex';
+  const on=ov.querySelector('.pickitem.on'); if(on && on.scrollIntoView) on.scrollIntoView({block:'center'});
+}
+function closePick(){ const o=$('#pickOverlay'); o.style.display='none'; o.innerHTML=''; }
+let CONFIRM=null;
+function askConfirm(text,onYes,yes){ CONFIRM=onYes; showModal(`<p style="margin:0 0 14px">${text}</p><div class="row"><button class="btn danger" data-act="confirmYes">${esc(yes||'Sí, continuar')}</button><button class="btn" data-act="closeModal">Cancelar</button></div>`); }
+function fail(e){
+  const c=e && e.code;
+  if(c==='permission-denied') return toast('No tienes permiso para hacer eso. Si es una función de anotación, necesitas Premium.');
+  if(c==='unavailable'||c==='network-request-failed') return toast('Sin conexión. Revisa tu internet.');
+  console.error(e); toast('Algo salió mal. Intenta de nuevo.');
+}
+function authError(e){
+  const m={ 'auth/invalid-credential':'Correo o contraseña incorrectos','auth/wrong-password':'Correo o contraseña incorrectos','auth/user-not-found':'No existe una cuenta con ese correo',
+    'auth/email-already-in-use':'Ese correo ya tiene cuenta. Prueba entrar.','auth/weak-password':'La contraseña necesita al menos 6 caracteres','auth/invalid-email':'Revisa el correo',
+    'auth/missing-password':'Escribe tu contraseña','auth/too-many-requests':'Demasiados intentos. Espera un momento.','auth/network-request-failed':'Sin conexión. Revisa tu internet.',
+    'auth/unauthorized-domain':'Este sitio aún no está autorizado en Firebase (Authentication → Configuración → Dominios autorizados).' }[e&&e.code];
+  if(e && (e.code==='auth/popup-closed-by-user' || e.code==='auth/cancelled-popup-request')) return;
+  toast(m || 'No se pudo iniciar sesión'); console.error(e);
+}
+
+/* ============================================================
+   RENDER (con foco preservado)
+   ============================================================ */
+let renderT=null;
+function render(){ clearTimeout(renderT); renderT=setTimeout(doRender,20); }
+function doRender(){
+  const ae=document.activeElement, key=ae && ae.dataset ? ae.dataset.draft : null, pos=ae && ae.selectionStart;
+  $('#root').innerHTML = !S.ready ? `<div class="hero"><img src="${LOGO}" alt="FICHA"><p class="muted">Cargando…</p></div>` : (S.user ? (S.gid ? groupScreen() : groupsScreen()) : authScreen());
+  if(key){ const el=document.querySelector(`[data-draft="${key}"]`); if(el){ el.focus(); try{ el.setSelectionRange(pos,pos); }catch(e){} } }
+}
+
+/* ============================================================
+   CUENTA Y DATOS
+   ============================================================ */
+let userUnsubs=[], groupUnsubs=[];
+const cleanup = list => { list.splice(0).forEach(u=>{ try{u();}catch(e){} }); };
+async function ensureUserDoc(){
+  const r=doc(db,'users',me()); const s=await getDoc(r);
+  if(!s.exists()) await setDoc(r,{ displayName:myName(), groupsCreated:0 });
+}
+function listenUser(){
+  userUnsubs.push(onSnapshot(doc(db,'users',me()), s=>{ S.userDoc = s.exists()?s.data():{}; render(); }, e=>console.error(e)));
+  userUnsubs.push(onSnapshot(collection(db,'users',me(),'memberships'), s=>{
+    S.ships = s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.name||'').localeCompare(b.name||'')); render();
+    if(S.pendingJoin && !S.joining){ S.joining=true; joinWithCode(S.pendingJoin,true); }
+  }, e=>console.error(e)));
+}
+function listenG(ref,cb){
+  groupUnsubs.push(onSnapshot(ref, cb, e=>{
+    if(e && e.code==='permission-denied'){ closeGroup(); toast('Ya no tienes acceso a ese grupo'); render(); } else console.error(e);
+  }));
+}
+const list = s => s.docs.map(d=>Object.assign({id:d.id},d.data()));
+function openGroup(gid){
+  closeGroup(); S.gid=gid; S.tab='partida'; S.prevLock={}; S.holderName={}; S.notices=[]; S.histDay=null; S.rankYear=null;
+  S.rr={ open:false, sel:new Set(), limit:100, friendly:false, bet:false };
+  S.form={ a1:'',a2:'',b1:'',b2:'', limit:100, friendly:false, bet:false };
+  listenG(doc(db,'groups',gid), s=>{ S.group = s.exists()?Object.assign({id:gid},s.data()):null; render(); });
+  listenG(collection(db,'groups',gid,'members'), s=>{ S.members=list(s); render(); });
+  listenG(collection(db,'groups',gid,'players'), s=>{ S.players=list(s).sort((a,b)=>(a.name||'').localeCompare(b.name||'')); render(); });
+  listenG(collection(db,'groups',gid,'mesas'), s=>{ S.mesas=list(s).sort((a,b)=>(tms(a.createdAt)||0)-(tms(b.createdAt)||0)); watchLocks(); render(); });
+  listenG(collection(db,'groups',gid,'games'), s=>{ S.games=list(s); render(); });
+  listenG(collection(db,'groups',gid,'rrs'), s=>{ S.rrs=list(s).sort((a,b)=>(tms(a.createdAt)||0)-(tms(b.createdAt)||0)); render(); });
+  listenG(collection(db,'groups',gid,'presence'), s=>{ S.presence={}; s.docs.forEach(d=>{ S.presence[d.id]=d.data(); }); render(); });
+  beatNow(); render();
+}
+function closeGroup(){
+  cleanup(groupUnsubs); S.gid=null; S.group=null; S.members=[]; S.players=[]; S.mesas=[]; S.games=[]; S.rrs=[]; S.presence={};
+}
+function resetAll(){ cleanup(userUnsubs); closeGroup(); S.userDoc=null; S.ships=[]; }
+
+/* ---------- latidos: presencia y candado ---------- */
+let beating=false;
+async function beatNow(){
+  if(!S.user || !S.gid || document.hidden || beating) return;
+  beating=true;
+  try{
+    const r=doc(db,'groups',S.gid,'presence',me()), sent=Date.now();
+    await setDoc(r,{ seen:serverTimestamp() });
+    const s=await getDoc(r), ms=s.exists()?tms(s.data().seen):null;
+    if(ms!==null) S.skew = ms - (sent+Date.now())/2;                       // corrige el reloj del teléfono
+  }catch(e){ /* sin conexión: se reintenta en el siguiente latido */ }
+  beating=false;
+  for(const m of S.mesas){
+    const st=lockSt(m);
+    if(m.status==='live' && st.state==='held' && st.holder.uid===me()){
+      updateDoc(doc(db,'groups',S.gid,'mesas',m.id),{ lock:{ uid:m.lock.uid, name:m.lock.name, since:m.lock.since, beat:serverTimestamp() } }).catch(()=>{});
+    }
+  }
+}
+setInterval(beatNow, T.beat);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) beatNow(); });
+
+/* ---------- avisos dentro de la app (candado libre, mesa terminada…) ---------- */
+const mesaTitle = m => `Mesa ${m.num||'·'}`;
+function notice(html){ S.notices.unshift({ t:Date.now(), html }); S.notices=S.notices.slice(0,6); toast(plain(html)); }
+function watchLocks(){
+  let changed=false;
+  S.mesas.forEach(m=>{
+    const st=lockSt(m);
+    const key = m.status!=='live' ? 'closed' : (st.state==='held' ? 'held:'+st.holder.uid : st.state);
+    const prev=S.prevLock[m.id];
+    if(m.lock && m.lock.name) S.holderName[m.id]=m.lock.name;
+    if(prev!==undefined && prev!==key){
+      const who=esc((m.lock && m.lock.name) || S.holderName[m.id] || 'Alguien');
+      if(key==='closed') notice(`<b>${mesaTitle(m)} terminada.</b> El candado se liberó: todos quedan en solo lectura.`);
+      else if(key==='expired') notice(`<b>La ${mesaTitle(m)} está libre, alguien más puede tomar el control.</b> ${who} dejó de responder (más de ${Math.round(T.lease/60000)} min).`);
+      else if(key==='free') notice(`<b>La ${mesaTitle(m)} está libre, alguien más puede tomar el control.</b>`);
+      else if(key.startsWith('held:')) notice(`<b>${who}</b> tomó el control de la ${mesaTitle(m)}. Los demás quedan en solo lectura.`);
+    }
+    if(prev!==key){ S.prevLock[m.id]=key; changed=true; }
+  });
+  if(changed) render();
+}
+setInterval(watchLocks, T.watch);
+
+/* ============================================================
+   ACCIONES: sesión, grupos, invitaciones
+   ============================================================ */
+async function doGoogle(){ try{ await signInWithPopup(auth,new GoogleAuthProvider()); }catch(e){ authError(e); } }
+async function doEmail(){
+  const email=(S.drafts.email||'').trim(), pass=S.drafts.pass||'', signup=S.authMode==='signup';
+  if(!email||!pass) return toast('Escribe tu correo y contraseña');
+  try{
+    if(signup){ const nm=(S.drafts.name||'').trim(); const c=await createUserWithEmailAndPassword(auth,email,pass); if(nm) await updateProfile(c.user,{displayName:nm}); }
+    else await signInWithEmailAndPassword(auth,email,pass);
+  }catch(e){ authError(e); }
+}
+async function doReset(){ const email=(S.drafts.email||'').trim(); if(!email) return toast('Escribe tu correo y toca de nuevo'); try{ await sendPasswordResetEmail(auth,email); toast('Te enviamos un correo para cambiar la contraseña'); }catch(e){ authError(e); } }
+
+async function createGroup(){
+  const name=(S.drafts.newGroup||'').trim(); if(!name) return toast('Escribe un nombre para el grupo');
+  const u=S.userDoc||{}, created=u.groupsCreated||0;
+  if(created>0 && !isPremium()) return showFreemium('crear más de un grupo');
+  const gid=newId(), b=writeBatch(db);
+  b.set(doc(db,'groups',gid),{ name, ownerId:me(), createdAt:serverTimestamp(), inviteCode:null, cuentasResetAt:null });
+  b.set(doc(db,'groups',gid,'members',me()),{ role:'admin', name:myName(), joinedAt:serverTimestamp() });
+  b.set(doc(db,'users',me(),'memberships',gid),{ name, role:'admin', joinedAt:serverTimestamp() });
+  const upd={ groupsCreated:created+1 }; if(!('trialStart' in u)) upd.trialStart=serverTimestamp();
+  b.update(doc(db,'users',me()),upd);
+  try{ await b.commit(); S.drafts.newGroup=''; toast(created===0 ? `¡Grupo creado! Tienes ${T.trialDays} días de Premium para probar todo.` : 'Grupo creado'); openGroup(gid); }catch(e){ fail(e); }
+}
+async function joinWithCode(raw,silent){
+  const code=String(raw||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(!code){ if(!silent) toast('Escribe el código que te compartieron'); return; }
+  try{ sessionStorage.removeItem('ficha_join'); }catch(e){} S.pendingJoin=null;
+  try{
+    const inv=await getDoc(doc(db,'invites',code));
+    if(!inv.exists() || inv.data().active!==true){ toast('Ese código no es válido o ya venció'); return; }
+    const { gid, groupName }=inv.data();
+    if(S.ships.some(s=>s.id===gid)){ toast('Ya eres parte de ese grupo'); openGroup(gid); return; }
+    const b=writeBatch(db);
+    b.set(doc(db,'groups',gid,'members',me()),{ role:'member', name:myName(), joinedAt:serverTimestamp(), code });
+    b.set(doc(db,'users',me(),'memberships',gid),{ name:groupName, role:'member', joinedAt:serverTimestamp() });
+    await b.commit(); S.drafts.joinCode=''; toast(`Te uniste a “${groupName}”`); openGroup(gid);
+  }catch(e){ fail(e); }
+}
+const genCode = () => { const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r=crypto.getRandomValues(new Uint8Array(8)); return Array.from(r,x=>A[x%A.length]).join(''); };
+const inviteLink = code => `${location.origin}${location.pathname}?join=${code}`;
+async function newInvite(){
+  if(!isAdmin() || !S.group) return null;
+  for(let i=0;i<6;i++){
+    const code=genCode();
+    try{
+      await setDoc(doc(db,'invites',code),{ gid:S.gid, groupName:S.group.name, active:true, createdBy:me(), createdAt:serverTimestamp() });
+      const b=writeBatch(db); b.update(doc(db,'groups',S.gid),{ inviteCode:code });
+      if(S.group.inviteCode) b.update(doc(db,'invites',S.group.inviteCode),{ active:false });
+      await b.commit(); return code;
+    }catch(e){ if(e.code!=='permission-denied'){ fail(e); return null; } }
+  }
+  toast('No se pudo generar el código. Intenta de nuevo.'); return null;
+}
+async function openInvite(known){
+  let code=known || (S.group && S.group.inviteCode);
+  if(!code) code=await newInvite(); if(!code) return;
+  showModal(`<h2>👥 Invitar amigos</h2><p class="muted" style="margin-top:0">Pásales este código o el enlace. Al entrar con su cuenta verán los jugadores, las mesas y el Ranking.</p>
+    <div class="big" id="invCode">${esc(code)}</div>
+    <button class="btn primary" data-act="shareInvite" data-arg="${esc(code)}">Compartir enlace</button>
+    <div class="row" style="margin-top:8px"><button class="btn" data-act="copyInvite" data-arg="${esc(code)}">Copiar enlace</button><button class="btn" data-act="copyCode" data-arg="${esc(code)}">Copiar código</button></div>
+    <p class="muted" style="margin:12px 0 4px">${esc(inviteLink(code))}</p>
+    <button class="btn danger full" data-act="regenInvite" style="margin-top:8px">Generar un código nuevo (el anterior deja de servir)</button>
+    <button class="btn full" data-act="closeModal" style="margin-top:8px">Cerrar</button>`);
+}
+async function copyText(t,ok){ try{ await navigator.clipboard.writeText(t); toast(ok); }catch(e){ toast('No se pudo copiar. Selecciónalo manualmente.'); } }
+async function shareInvite(code){
+  const url=inviteLink(code), text=`Únete a “${S.group.name}” en FICHA (anotador de dominó). Código: ${code}`;
+  if(navigator.share){ try{ await navigator.share({ title:'FICHA', text, url }); return; }catch(e){ if(e && e.name==='AbortError') return; } }
+  copyText(`${text}\n${url}`,'Enlace copiado: pégalo en WhatsApp');
+}
+async function leaveGroup(){
+  if(isAdmin()) return toast('El administrador no puede salirse de su propio grupo');
+  askConfirm('¿Salir de este grupo? Tendrás que volver a unirte con un código.', async ()=>{
+    try{ const b=writeBatch(db); b.delete(doc(db,'groups',S.gid,'members',me())); b.delete(doc(db,'users',me(),'memberships',S.gid)); await b.commit(); closeGroup(); render(); }catch(e){ fail(e); }
+  });
+}
+
+/* ============================================================
+   ACCIONES: jugadores
+   ============================================================ */
+const busyPids = () => new Set(S.mesas.filter(m=>m.status==='live').flatMap(m=>[...m.teamA,...m.teamB]));
+async function addPlayer(){
+  const name=(S.drafts.newPlayer||'').trim(); if(!name) return toast('Escribe el nombre del jugador');
+  if(S.players.some(p=>p.name.toLowerCase()===name.toLowerCase())) return toast('Ya hay un jugador con ese nombre');
+  try{ await setDoc(doc(db,'groups',S.gid,'players',newId()),{ name, uid:null, createdAt:serverTimestamp() }); S.drafts.newPlayer=''; render(); }catch(e){ fail(e); }
+}
+async function addMe(){
+  if(S.players.some(p=>p.uid===me())) return toast('Ya estás en la lista');
+  try{ await setDoc(doc(db,'groups',S.gid,'players',newId()),{ name:myName(), uid:me(), createdAt:serverTimestamp() }); toast('Listo: ya apareces como jugador'); }catch(e){ fail(e); }
+}
+async function claimPlayer(pid){
+  if(S.players.some(p=>p.uid===me())) return toast('Ya elegiste quién eres en este grupo');
+  try{ await updateDoc(doc(db,'groups',S.gid,'players',pid),{ uid:me() }); toast('Listo: ahora eres ese jugador'); }catch(e){ fail(e); }
+}
+async function delPlayer(pid){
+  if(busyPids().has(pid)) return toast('Ese jugador está en una mesa en juego');
+  const p=S.players.find(x=>x.id===pid);
+  askConfirm(`¿Quitar a ${esc(p.name)} de la lista? Su historial se conserva.`, async ()=>{ try{ await deleteDoc(doc(db,'groups',S.gid,'players',pid)); }catch(e){ fail(e); } });
+}
+
+/* ============================================================
+   ACCIONES: mesas, candado y anotación
+   ============================================================ */
+const mref = mid => doc(db,'groups',S.gid,'mesas',mid);
+function showFreemium(feature){
+  const k=plan().kind;
+  const estado = k==='trial' ? `Tu prueba Premium sigue activa (${plan().label.replace('Prueba · ','')}).` : (k==='expired' ? `Tu prueba de ${T.trialDays} días ya terminó.` : `Al crear tu primer grupo o usar el Round Robin recibes ${T.trialDays} días de Premium gratis.`);
+  showModal(`<h2>🔒 Función Premium</h2>
+    <p class="freemium" style="margin-top:0">Estás en el <b>modo gratuito</b>: puedes ver grupos, Registro, Ranking y mesas en solo lectura. Para <b>${esc(feature)}</b> necesitas Premium.</p>
+    <p class="muted"><b>Gratis:</b> ver grupos, Registro, Ranking y mesas en solo lectura.<br><b>Premium (${PRICE}, pago único):</b> tomar el control y anotar, Round Robin, editar puntos y varios grupos.</p>
+    <p class="muted">${esc(estado)}</p>
+    <button class="btn primary" data-act="buyPremium">${PURCHASE_ENABLED?`Desbloquear Premium · ${PRICE}`:`Premium · ${PRICE} (pronto)`}</button>
+    <button class="btn full" style="margin-top:8px" data-act="help" data-arg="s5">¿Qué incluye cada plan?</button>
+    <button class="btn full" style="margin-top:8px" data-act="closeModal">Ahora no</button>`);
+}
+const needPremium = feature => { if(isPremium()) return true; showFreemium(feature); return false; };
+function buyPremium(){ if(PURCHASE_ENABLED && typeof startPurchase==='function') return startPurchase(); closeModal(); toast('El pago estará disponible muy pronto.'); }
+
+function mesaDoc(o){
+  const ids=[...o.teamA,...o.teamB], names={}; ids.forEach(id=>{ names[id]=(S.players.find(p=>p.id===id)||{}).name||'?'; });
+  const num=1+Math.max(0,...S.mesas.filter(m=>m.status==='live').map(m=>m.num||0));
+  return { num, teamA:o.teamA, teamB:o.teamB, names, limit:o.limit, bet:o.bet||0, friendly:!!o.friendly, rr:o.rr||null, hands:[], totalA:0, totalB:0, status:'live', lock:null, createdAt:serverTimestamp() };
+}
+async function startMesa(){
+  if(!needPremium('crear y anotar mesas')) return;
+  const f=S.form, ids=[f.a1,f.a2,f.b1,f.b2];
+  if(ids.includes('')) return toast('Elige los 4 jugadores');
+  if(new Set(ids).size!==4) return toast('No puede repetirse un jugador');
+  const bet=f.bet ? (parseFloat(S.drafts.betAmt)||0) : 0;
+  try{ await setDoc(mref(newId()), mesaDoc({ teamA:[f.a1,f.a2], teamB:[f.b1,f.b2], limit:f.limit, bet, friendly:f.friendly })); S.form.a1=S.form.a2=S.form.b1=S.form.b2=''; toast('Mesa creada. Quien juegue en ella ya puede tomar el control.'); render(); }catch(e){ fail(e); }
+}
+async function takeControl(mid){
+  const m=S.mesas.find(x=>x.id===mid); if(!m) return;
+  if(!isPremium()) return showFreemium('tomar el control de la mesa');
+  const st=lockSt(m); if(st.state==='held' && st.holder.uid!==me()) return toast(`${st.holder.name} ya está anotando esta mesa`);
+  try{ await updateDoc(mref(mid),{ lock:{ uid:me(), name:myName(), since:serverTimestamp(), beat:serverTimestamp() } }); toast('Tomaste el control de la mesa'); }
+  catch(e){
+    if(e.code==='permission-denied'){ const f=await getDoc(mref(mid)); const l=f.exists() && f.data().lock;
+      toast(l && l.uid!==me() ? `${l.name} se te adelantó: ya está anotando esta mesa` : 'No pudiste tomar la mesa: debes jugar en ella y tener Premium'); }
+    else fail(e);
+  }
+}
+async function ceder(mid){ try{ await updateDoc(mref(mid),{ lock:null }); toast('Cediste el control: la mesa quedó libre'); }catch(e){ fail(e); } }
+async function revoke(mid){ try{ await updateDoc(mref(mid),{ lock:null }); toast('Control revocado'); }catch(e){ fail(e); } }
+async function assign(mid,uid){
+  const mem=S.members.find(x=>x.id===uid); const pl=S.players.find(p=>p.uid===uid);
+  try{ await updateDoc(mref(mid),{ lock:{ uid, name:(mem&&mem.name)||(pl&&pl.name)||'Jugador', since:serverTimestamp(), beat:serverTimestamp() } }); toast('Mesa asignada'); }
+  catch(e){ if(e.code==='permission-denied') toast('No se pudo asignar: esa persona debe jugar en la mesa y tener Premium'); else fail(e); }
+}
+function gameDoc(m,tot,o){
+  const bet=m.bet||0;
+  return { mesaId:m.id, date:serverTimestamp(), teamA:teamNames(m,m.teamA), teamB:teamNames(m,m.teamB), losingTeam:o.losingTeam, winnerPoints:o.winnerPoints, type:o.type, mult:o.mult,
+    bet, payout:bet*o.mult, totalA:tot.totalA, totalB:tot.totalB, limit:m.limit, friendly:!!m.friendly, rr:m.rr||null, saved:false, scorer:me() };
+}
+const isHolder = m => { const st=lockSt(m); return m.status==='live' && st.state==='held' && st.holder.uid===me(); };
+async function scoreHand(mid){
+  const m=S.mesas.find(x=>x.id===mid); if(!m) return;
+  if(!isHolder(m)) return toast('Ya no eres el anotador de esta mesa');
+  const a=parseInt(S.drafts['ha_'+mid],10)||0, b=parseInt(S.drafts['hb_'+mid],10)||0;
+  if(!a && !b) return toast('Escribe los puntos de cada pareja en esta mano');
+  const hands=[...(m.hands||[]),{a,b}], totalA=m.totalA+a, totalB=m.totalB+b, o=outcome(totalA,totalB,m.limit), l=m.lock;
+  try{
+    if(!o){ await updateDoc(mref(mid),{ hands, totalA, totalB, lock:{ uid:l.uid, name:l.name, since:l.since, beat:serverTimestamp() } }); }
+    else{
+      const bt=writeBatch(db);
+      bt.update(mref(mid),{ hands, totalA, totalB, status:'done', lock:null });                     // al terminar, el candado se borra en la misma escritura
+      bt.set(doc(db,'groups',S.gid,'games',mid), gameDoc(m,{totalA,totalB},o));
+      await bt.commit(); toast(`¡Mesa terminada! (${o.type}). Quedó en Registro.`);
+    }
+    S.drafts['ha_'+mid]=''; S.drafts['hb_'+mid]=''; render();
+  }catch(e){ fail(e); }
+}
+async function undoHand(mid){
+  const m=S.mesas.find(x=>x.id===mid); if(!m || !isHolder(m)) return toast('Solo el anotador puede deshacer');
+  const hands=(m.hands||[]); if(!hands.length) return toast('No hay manos que deshacer');
+  const last=hands[hands.length-1], l=m.lock;
+  try{ await updateDoc(mref(mid),{ hands:hands.slice(0,-1), totalA:m.totalA-last.a, totalB:m.totalB-last.b, lock:{ uid:l.uid, name:l.name, since:l.since, beat:serverTimestamp() } }); toast('Se deshizo la última mano'); }catch(e){ fail(e); }
+}
+
+/* ============================================================
+   ACCIONES: Registro, Cuentas, Ranking
+   ============================================================ */
+const gms = g => { const t=tms(g.date); return t===null||t===undefined ? nowS() : t; };
+const dayGamesOf = day => S.games.filter(g=>dateKey(gms(g))===day).sort((a,b)=>gms(a)-gms(b));
+const currentDay = () => { const days=daysList(); return (S.histDay && days.includes(S.histDay)) ? S.histDay : dateKey(nowS()); };
+const daysList = () => [...new Set([dateKey(nowS()), ...S.games.map(g=>dateKey(gms(g)))])].sort().reverse();
+function saveRanking(){
+  if(!isAdmin()) return;
+  if(S.mesas.some(m=>m.status==='live')) return toast('Termina primero las mesas en juego');
+  const day=currentDay(), todo=dayGamesOf(day).filter(g=>!g.saved && !g.friendly), nF=dayGamesOf(day).filter(g=>g.friendly).length;
+  if(!todo.length) return;
+  askConfirm(`Se guardarán ${todo.length} partida${todo.length>1?'s':''} en el Ranking${nF?` (las ${nF} amistosa${nF>1?'s':''} no cuentan)`:''}. Después ya no se podrán borrar. ¿Continuar?`, async ()=>{
+    try{ const b=writeBatch(db); todo.forEach(g=>b.update(doc(db,'groups',S.gid,'games',g.id),{ saved:true, savedAt:serverTimestamp() })); await b.commit(); toast('Guardado en el Ranking'); }catch(e){ fail(e); }
+  });
+}
+function editGame(id){
+  if(!isAdmin()) return; if(!needPremium('editar puntos')) return;
+  const g=S.games.find(x=>x.id===id); if(!g) return; S.editId=id; S.drafts.eg_a=String(g.totalA); S.drafts.eg_b=String(g.totalB);
+  showModal(`<p class="ttl">Corregir puntos finales</p><label>${esc(g.teamA.join(' & '))}</label><input type="number" inputmode="numeric" data-draft="eg_a" value="${g.totalA}"><label>${esc(g.teamB.join(' & '))}</label><input type="number" inputmode="numeric" data-draft="eg_b" value="${g.totalB}"><div class="row" style="margin-top:12px"><button class="btn primary" data-act="applyEdit">Guardar</button><button class="btn" data-act="closeModal">Cancelar</button></div>`);
+}
+async function applyEdit(){
+  const g=S.games.find(x=>x.id===S.editId); if(!g) return;
+  const a=parseInt(S.drafts.eg_a,10), b=parseInt(S.drafts.eg_b,10); if(isNaN(a)||isNaN(b)) return toast('Puntos inválidos');
+  const o=outcome(a,b,g.limit||100); if(!o) return toast(`Una pareja debe pasar de ${g.limit||100}`);
+  try{ await updateDoc(doc(db,'groups',S.gid,'games',g.id),{ totalA:a, totalB:b, losingTeam:o.losingTeam, winnerPoints:o.winnerPoints, type:o.type, mult:o.mult, payout:(g.bet||0)*o.mult }); closeModal(); toast('Partida corregida'); }catch(e){ fail(e); }
+}
+function delGame(id){
+  const g=S.games.find(x=>x.id===id); if(!g || g.saved) return;
+  askConfirm('¿Borrar esta partida del Registro?', async ()=>{ try{ await deleteDoc(doc(db,'groups',S.gid,'games',id)); toast('Partida borrada'); }catch(e){ fail(e); } });
+}
+function copySummary(){
+  const day=currentDay(); let t=`${S.group.name} — ${dayLabel(day)}\n\n`;
+  dayGamesOf(day).forEach((g,i)=>{ const W=g.losingTeam==='A'?g.teamB:g.teamA, L=g.losingTeam==='A'?g.teamA:g.teamB; t+=`${i+1}. ${W.join(' & ')} ganó vs ${L.join(' & ')} — ${g.type.toUpperCase()}${g.friendly?' (amistosa)':''}${g.bet>0?` — pago $${g.payout}`:''}\n`; });
+  copyText(t,'Resumen copiado');
+}
+function resetCuentas(){ if(!isAdmin()) return; askConfirm('Esto pondrá en $0 el balance de todos. Las partidas no se borran. ¿Continuar?', async ()=>{ try{ await updateDoc(doc(db,'groups',S.gid),{ cuentasResetAt:serverTimestamp() }); toast('Balance reiniciado'); }catch(e){ fail(e); } }); }
+function balances(){
+  const reset=tms(S.group && S.group.cuentasResetAt) || 0, bal={};
+  S.games.filter(g=>g.bet>0 && gms(g)>reset).forEach(g=>{
+    const W=g.losingTeam==='A'?g.teamB:g.teamA, L=g.losingTeam==='A'?g.teamA:g.teamB, half=g.payout/2;
+    W.forEach(p=>{ bal[p]=(bal[p]||0)+half; }); L.forEach(p=>{ bal[p]=(bal[p]||0)-half; });
+  });
+  return Object.keys(bal).map(p=>({p,v:bal[p]})).sort((a,b)=>b.v-a.v);
+}
+
+/* ============================================================
+   ACCIONES: Round Robin
+   ============================================================ */
+function canUseRR(){
+  if(isPremium()) return true;
+  const u=S.userDoc||{};
+  if(!('trialStart' in u)){ updateDoc(doc(db,'users',me()),{ trialStart:serverTimestamp() }).catch(fail); toast(`¡Empezó tu prueba Premium de ${T.trialDays} días!`); return true; }
+  showFreemium('el Round Robin'); return false;
+}
+function rrOpen(){ if(!canUseRR()) return; S.rr.open=true; S.rr.sel=new Set(S.players.map(p=>p.id)); render(); }
+async function rrGenerate(){
+  const pids=S.players.filter(p=>S.rr.sel.has(p.id)).map(p=>p.id);
+  if(pids.length<4) return toast('Selecciona al menos 4 jugadores'); if(pids.length>32) return toast('Máximo 32 jugadores');
+  if(!needPremium('el Round Robin')) return;
+  toast('Calculando rondas…');
+  setTimeout(async ()=>{
+    const res=autoRR(pids), names={}; pids.forEach(id=>{ names[id]=S.players.find(p=>p.id===id).name; });
+    const bet=S.rr.bet ? (parseFloat(S.drafts.rrBetAmt)||0) : 0;
+    try{ await setDoc(doc(db,'groups',S.gid,'rrs',newId()),{ players:pids, names, rounds:res.rounds, unplayed:res.unplayed, bet, friendly:S.rr.friendly, limit:S.rr.limit, createdAt:serverTimestamp() }); S.rr.open=false; toast(`Listo: ${res.rounds.length} rondas`); render(); }catch(e){ fail(e); }
+  },30);
+}
+async function rrStart(arg){
+  if(!needPremium('el Round Robin')) return;
+  const [rid,r,mi]=arg.split('|'), rr=S.rrs.find(x=>x.id===rid); if(!rr) return;
+  const mt=rr.rounds[+r].matches[+mi], busy=busyPids(), clash=[...mt.a,...mt.b].find(id=>busy.has(id));
+  if(clash) return toast(`${rr.names[clash]} ya está jugando en otra mesa`);
+  const d=mesaDoc({ teamA:mt.a, teamB:mt.b, limit:rr.limit, bet:rr.bet, friendly:rr.friendly, rr:{ rid, r:+r, m:+mi } });
+  Object.keys(rr.names).forEach(id=>{ if(d.names[id]===undefined && [...mt.a,...mt.b].includes(id)) d.names[id]=rr.names[id]; });
+  try{ await setDoc(mref(newId()),d); toast('Mesa creada'); }catch(e){ fail(e); }
+}
+function rrDelete(id){ askConfirm('¿Borrar este Round Robin? Se pierde el calendario. Las partidas ya jugadas siguen en Registro.', async ()=>{ try{ await deleteDoc(doc(db,'groups',S.gid,'rrs',id)); }catch(e){ fail(e); } }); }
+function rrMatchState(rr,r,mi){
+  const g=S.games.find(x=>x.rr && x.rr.rid===rr.id && x.rr.r===r && x.rr.m===mi); if(g) return { st:'done', g };
+  const m=S.mesas.find(x=>x.status==='live' && x.rr && x.rr.rid===rr.id && x.rr.r===r && x.rr.m===mi); if(m) return { st:'playing', m };
+  return { st:'pending' };
+}
+
+/* ============================================================
+   PANTALLAS
+   ============================================================ */
+function header(){
+  const p=plan();
+  return `<header><div class="top"><span class="brand"><img class="brandlogo" src="${LOGO}" alt="FICHA"><span class="brandtxt"><span class="brandname">FICHA</span><span class="brandsub">Anotador de dominó de parejas</span></span></span>
+    <span class="right">${S.user?`<button class="planchip ${p.kind}" data-act="planInfo">${esc(p.label)}</button>`:''}<button class="iconbtn" data-act="help" aria-label="Ayuda">❓</button></span></div>
+    ${S.user && S.gid ? `<div class="grouprow"><button class="btn mini" data-act="backGroups">← Grupos</button><span class="gname">${esc(S.group?S.group.name:'')}</span></div>
+    <div class="tabs">${[['partida','Partida'],['registro','Registro'],['cuentas','Cuentas'],['ranking','Ranking'],['grupo','Grupo']].map(([k,l])=>`<button class="tab ${S.tab===k?'on':''}" data-act="tab" data-arg="${k}">${l}</button>`).join('')}</div>` : ''}</header>`;
+}
+const legalFoot = () => `<p class="legal">FICHA solo lleva el registro de puntos y cuentas entre amigos. No procesa ni gestiona apuestas con dinero real. <a data-act="help" data-arg="s6">Aviso legal</a></p>`;
+
+function authScreen(){
+  const signup=S.authMode==='signup';
+  return `${header()}<main><div class="hero"><img src="${LOGO}" alt="FICHA" style="width:84px;height:84px"><h1>FICHA</h1><p class="muted">Anotador de dominó de parejas</p></div>
+    <div class="card">
+      ${S.pendingJoin?`<div class="notice">🎟️ Te invitaron a un grupo. Inicia sesión o crea tu cuenta para unirte.</div>`:''}
+      <button class="btn google" data-act="google">Continuar con Google</button>
+      <p class="muted center" style="margin:12px 0 4px">o con tu correo</p>
+      ${signup?`<input type="text" data-draft="name" placeholder="Tu nombre" value="${esc(S.drafts.name||'')}" autocomplete="name">`:''}
+      <input type="email" data-draft="email" placeholder="Correo" value="${esc(S.drafts.email||'')}" autocomplete="email">
+      <input type="password" data-draft="pass" placeholder="Contraseña (mínimo 6)" value="${esc(S.drafts.pass||'')}" autocomplete="${signup?'new-password':'current-password'}">
+      <button class="btn primary" style="margin-top:8px" data-act="emailGo">${signup?'Crear cuenta':'Entrar'}</button>
+      <p class="muted center" style="margin-bottom:0"><a data-act="toggleAuth">${signup?'Ya tengo cuenta':'Crear una cuenta'}</a> · <a data-act="resetPw">Olvidé mi contraseña</a></p>
+    </div>
+    <p class="muted center">Es gratis: puedes ver grupos, Registro y Ranking sin pagar.</p>${legalFoot()}</main>`;
+}
+
+function groupsScreen(){
+  const u=S.userDoc||{}, created=u.groupsCreated||0, p=plan();
+  const hint = created===0 ? `Tu primer grupo incluye <b>${T.trialDays} días de Premium</b> para probar todo.` : (isPremium() ? 'Con Premium puedes crear varios grupos.' : 'Con el plan gratuito puedes tener 1 grupo. Con Premium, varios.');
+  return `${header()}<main>
+    <p class="muted" style="margin:2px 0 10px">Hola, <b style="color:var(--txt)">${esc(myName())}</b> · <a data-act="logout">Cerrar sesión</a></p>
+    <div class="card"><p class="ttl">Tus grupos</p>
+      ${S.ships.length ? S.ships.map(s=>`<button class="btn full" style="display:flex;justify-content:space-between;margin:5px 0;color:var(--txt)" data-act="openGroup" data-arg="${esc(s.id)}"><span>${esc(s.name)}</span><span class="muted">${s.role==='admin'?'🛡️ Administrador':'Miembro'}</span></button>`).join('') : `<div class="empty">Aún no tienes grupos.<br>Crea el primero o únete con un código.</div>`}
+    </div>
+    <div class="card"><p class="ttl">Crear un grupo</p><input type="text" data-draft="newGroup" placeholder="Ej. Los cuates del jueves" value="${esc(S.drafts.newGroup||'')}" maxlength="40"><p class="muted">${hint}</p><button class="btn primary" data-act="createGroup">Crear grupo</button></div>
+    <div class="card"><p class="ttl">Unirme con un código</p><input type="text" data-draft="joinCode" placeholder="Código de invitación" value="${esc(S.drafts.joinCode||'')}" autocapitalize="characters" maxlength="12"><button class="btn primary" data-act="joinCode">Unirme</button></div>${legalFoot()}</main>`;
+}
+
+function groupScreen(){
+  if(!S.group) return `${header()}<main><div class="empty">Cargando grupo…</div></main>`;
+  const body={ partida:partidaTab, registro:registroTab, cuentas:cuentasTab, ranking:rankingTab, grupo:grupoTab }[S.tab]();
+  return `${header()}<main>${body}${legalFoot()}</main>`;
+}
+
+/* ---------- Partida ---------- */
+function linkBanner(){
+  if(S.dismissLink || !S.members.some(x=>x.id===me()) || S.players.some(p=>p.uid===me())) return '';
+  const free=S.players.filter(p=>!p.uid);
+  return `<div class="card"><p class="ttl">¿Quién eres en este grupo?</p><p class="muted" style="margin-top:0">Elígete para que la app sepa en qué mesas juegas y puedas tomar el control.</p>
+    <div class="chips">${free.map(p=>`<button class="chip" data-act="claim" data-arg="${esc(p.id)}">${esc(p.name)}</button>`).join('')}<button class="chip on" data-act="addMe">Soy nuevo: agregarme</button></div>
+    <p class="muted" style="margin-bottom:0"><a data-act="dismissLink">Solo quiero ver</a></p></div>`;
+}
+function noticesCard(){
+  if(!S.notices.length) return '';
+  return `<div class="card"><p class="ttl">🔔 Avisos</p>${S.notices.map(n=>`<div class="ev">${timeOf(n.t)} · ${n.html}</div>`).join('')}</div>`;
+}
+function partidaTab(){
+  const admin=isAdmin(), live=S.mesas.filter(m=>m.status==='live');
+  const recent=S.mesas.filter(m=>m.status==='done' && (nowS()-(tms(m.createdAt)||nowS()))<6*3600e3).slice(-2);
+  let h='';
+  if(!isPremium()) h+=`<div class="freemium">🔒 <b>Modo gratuito:</b> puedes ver mesas, Registro y Ranking. Para anotar, usar el Round Robin o crear más grupos necesitas Premium (${PRICE}, pago único). <a data-act="planInfo">Ver planes</a></div>`;
+  h+=linkBanner()+noticesCard();
+  if(admin && live.length) h+=adminPanel(live);
+  if(admin){ h+=newMesaCard()+rrSection(); }
+  else if(S.rrs.length) h+=rrSection();
+  h+= live.length ? live.map(mesaCard).join('') : `<div class="card empty">No hay mesas en juego.${admin?'<br>Crea una arriba: quien juegue en ella podrá tomar el control.':''}</div>`;
+  return h+recent.map(mesaCard).join('');
+}
+function mesaCard(m){
+  const st=lockSt(m), admin=isAdmin(), mine=isHolder(m), plays=iPlay(m), done=m.status==='done';
+  const tags=[`a ${m.limit+1}`, m.friendly?'🤝 amistosa':'', m.bet>0?`💰 cuota $${m.bet}`:'', m.rr?`🔄 ronda ${m.rr.r+1}`:''].filter(Boolean).join(' · ');
+  const chip=pid=>{ const p=S.players.find(x=>x.id===pid), nm=playerName(m,pid); return (!p||!p.uid) ? `<span class="pl noapp">○ ${esc(nm)} <small>sin app</small></span>` : `<span class="pl">${present(p.uid)?'🟢':'⚪'} ${esc(nm)}</span>`; };
+  let banner='', actions='', inputs='';
+  if(done) banner=`<div class="lock done">✅ <b>Mesa terminada</b><span>El anotador quedó liberado. Todos en solo lectura. El resultado está en Registro.</span></div>`;
+  else if(mine){
+    banner=`<div class="lock mine">🔒 <b>Tú eres el Anotador Oficial</b><span>El candado se renueva solo mientras la app esté abierta.</span></div>`;
+    actions=`<button class="btn full" style="margin-top:8px" data-act="ceder" data-arg="${m.id}">Ceder control</button>`;
+    inputs=`<div class="row" style="margin-top:8px;align-items:flex-end"><div><label>Puntos ${esc(teamNames(m,m.teamA).join(' & '))}</label><input type="number" inputmode="numeric" data-draft="ha_${m.id}" value="${esc(S.drafts['ha_'+m.id]||'')}"></div><div><label>Puntos ${esc(teamNames(m,m.teamB).join(' & '))}</label><input type="number" inputmode="numeric" data-draft="hb_${m.id}" value="${esc(S.drafts['hb_'+m.id]||'')}"></div></div>
+      <button class="btn primary" style="margin-top:10px" data-act="score" data-arg="${m.id}">Registrar mano</button>
+      ${(m.hands||[]).length?`<button class="btn full" style="margin-top:8px" data-act="undo" data-arg="${m.id}">↩️ Deshacer última mano</button>`:''}`;
+  }else if(st.state==='held'){
+    banner=`<div class="lock other">🔒 <b>${esc(st.holder.name)} está anotando esta mesa</b><span>👁 Solo lectura · activo ${ago(st.idleMs)}</span></div>`;
+  }else{
+    const exp=st.state==='expired';
+    banner=`<div class="lock ${exp?'exp':'free'}">${exp?'⏱':'🔓'} <b>${exp?'La mesa está libre':'Mesa libre'}</b><span>${exp?esc(st.holder.name)+' dejó de responder. Alguien más puede tomar el control.':'Nadie la está anotando todavía.'}</span></div>`;
+    if(plays||admin){
+      actions = isPremium()
+        ? `<button class="take" data-act="take" data-arg="${m.id}">✋ Tomar el control de la mesa</button>`
+        : `<button class="take locked" data-act="take" data-arg="${m.id}">🔒 Tomar el control de la mesa</button><div class="freemium">Modo gratuito: solo lectura. Para anotar esta mesa activa Premium (${PRICE}, pago único).</div>`;
+    }else actions=`<p class="muted">No juegas en esta mesa: solo lectura.</p>`;
+  }
+  const hist=(m.hands||[]).length?`<table style="margin-top:8px"><tr><th>#</th><th>${esc(teamNames(m,m.teamA).join(' & '))}</th><th>${esc(teamNames(m,m.teamB).join(' & '))}</th></tr>${m.hands.slice(-4).map((h,i)=>`<tr><td>${m.hands.length-Math.min(4,m.hands.length)+i+1}</td><td>+${h.a}</td><td>+${h.b}</td></tr>`).join('')}</table>`:'';
+  return `<div class="card" data-mesa="${m.id}"><p class="ttl">🎲 ${mesaTitle(m)} · ${esc(tags)}</p>
+    <div class="players">${m.teamA.map(chip).join('')}<span class="vs">vs</span>${m.teamB.map(chip).join('')}</div>${banner}
+    <div class="score"><div><div class="t">${esc(teamNames(m,m.teamA).join(' & '))}</div><div class="n ${m.totalA>m.limit?'over':''}">${m.totalA}</div></div><div><div class="t">${esc(teamNames(m,m.teamB).join(' & '))}</div><div class="n ${m.totalB>m.limit?'over':''}">${m.totalB}</div></div></div>${actions}${inputs}${hist}</div>`;
+}
+function adminPanel(live){
+  const rows=live.map(m=>{
+    const st=lockSt(m); let who, btns='';
+    if(st.state==='held') who=`🔒 <b>${esc(st.holder.name)}</b><br><span class="muted">activo ${ago(st.idleMs)}</span>`;
+    else if(st.state==='expired') who=`⏱ libre<br><span class="muted">${esc(st.holder.name)} se desconectó</span>`;
+    else who='🔓 libre';
+    if(st.state==='held') btns+=`<button class="btn danger" data-act="revoke" data-arg="${m.id}">Revocar control</button> `;
+    if(!(st.state==='held' && st.holder.uid===me())) btns+=`<button class="btn" data-act="take" data-arg="${m.id}">Tomarla yo</button>`;
+    const elig=S.players.filter(p=>p.uid && p.uid!==me() && [...m.teamA,...m.teamB].includes(p.id) && !(st.state==='held' && st.holder.uid===p.uid));
+    if(elig.length) btns+=`<div style="margin-top:6px"><span class="muted">Asignar a:</span> ${elig.map(p=>`<button class="mini" data-act="assign" data-arg="${m.id}|${esc(p.uid)}">${esc(p.name)}</button>`).join(' ')}</div>`;
+    return `<tr><td><b>${mesaTitle(m)}</b></td><td>${who}</td></tr><tr><td colspan="2" style="border-bottom:1px solid var(--line)">${btns}</td></tr>`;
+  }).join('');
+  return `<div class="card"><p class="ttl">🛡️ Control de mesas (Administrador)</p><table>${rows}</table></div>`;
+}
+function newMesaCard(){
+  const f=S.form, pn=pid=>(S.players.find(p=>p.id===pid)||{}).name;
+  const fld=(k,label)=>`<div><label>${label}</label><button type="button" class="cselbtn ${f[k]?'':'ph'}" data-act="pickPlayer" data-arg="${k}">${f[k]?esc(pn(f[k])):'-- elegir --'}</button></div>`;
+  return `<div class="card"><p class="ttl">➕ Nueva mesa</p>
+    ${S.players.length<4?'<p class="muted" style="margin-top:0">Primero agrega al menos 4 jugadores en la pestaña <b>Grupo</b>.</p>':''}
+    <div class="row">${fld('a1','Pareja A')}${fld('a2','&nbsp;')}</div><div class="row">${fld('b1','Pareja B')}${fld('b2','&nbsp;')}</div>
+    <label>Juego a</label><button type="button" class="cselbtn" data-act="pickLimit">A ${f.limit+1} puntos</button>
+    <label class="chk"><input type="checkbox" data-chk="friendly" ${f.friendly?'checked':''}> 🤝 Amistosa (se ve en Registro, pero no pasa al Ranking)</label>
+    <label class="chk"><input type="checkbox" data-chk="bet" ${f.bet?'checked':''}> ¿Hubo cuota?</label>
+    ${f.bet?`<label>Monto de la cuota por mano ($)</label><input type="number" inputmode="decimal" data-draft="betAmt" value="${esc(S.drafts.betAmt||'')}">`:''}
+    <button class="btn primary" style="margin-top:8px" data-act="startMesa">Iniciar partida</button></div>`;
+}
+
+/* ---------- Round Robin ---------- */
+function rrSection(){
+  const admin=isAdmin(); let h='';
+  if(admin){
+    if(S.rr.open){
+      const n=S.rr.sel.size, k=Math.floor(n/4), rest=n-4*k, E=n*(n-1)/2, lb=k?Math.ceil((E-E%2)/(2*k)):0;
+      h+=`<div class="card"><p class="ttl">🔄 Round Robin: ¿quiénes juegan hoy?</p><div class="chips">${S.players.map(p=>`<button class="chip ${S.rr.sel.has(p.id)?'on':'off'}" data-act="rrToggle" data-arg="${esc(p.id)}">${esc(p.name)}</button>`).join('')||'<span class="muted">Primero agrega jugadores en la pestaña Grupo.</span>'}</div>
+        <div class="row auto" style="margin-top:8px"><button class="btn" data-act="rrAll">Todos</button><button class="btn" data-act="rrNone">Ninguno</button></div>
+        <p class="muted">${n<4?`Seleccionados: ${n}. Se necesitan al menos 4.`:`${n} jugadores: ${k} mesa${k>1?'s':''} por ronda${rest?`, descansan ${rest} cada ronda`:''}. Cada pareja de compañeros juega una sola vez: unas ${lb} rondas (${Math.floor(E/2)} partidas).${E%2?' Como el total de parejas es impar, una pareja no alcanzará a jugar.':''}`}</p>
+        <label>Juego a</label><button type="button" class="cselbtn" data-act="rrLimitPick">A ${S.rr.limit+1} puntos</button>
+        <label class="chk"><input type="checkbox" data-chk="rrfriendly" ${S.rr.friendly?'checked':''}> 🤝 Amistoso (se ve en Registro, pero no pasa al Ranking)</label>
+        <label class="chk"><input type="checkbox" data-chk="rrbet" ${S.rr.bet?'checked':''}> ¿Hubo cuota?</label>
+        ${S.rr.bet?`<label>Monto de la cuota por mano ($)</label><input type="number" inputmode="decimal" data-draft="rrBetAmt" value="${esc(S.drafts.rrBetAmt||'')}">`:''}
+        <button class="btn primary" style="margin-top:8px" data-act="rrGenerate">Generar rondas</button><button class="btn full" style="margin-top:8px" data-act="rrClose">Cancelar</button></div>`;
+    }else h+=`<div class="card"><p class="ttl">🔄 Round Robin (todos contra todos)</p><p class="muted" style="margin-top:0">Arma las rondas solo: cada pareja de compañeros juega una sola vez. Desde 4 hasta 32 jugadores.</p><button class="btn full" data-act="rrOpen">${isPremium()?'Crear Round Robin':'🔒 Crear Round Robin'}</button></div>`;
+  }
+  return h+S.rrs.map(rrView).join('');
+}
+function rrView(rr){
+  const admin=isAdmin(); let total=0, done=0;
+  const rounds=rr.rounds.map((r,ri)=>{
+    const rows=r.matches.map((mt,mi)=>{
+      total++; const s=rrMatchState(rr,ri,mi), A=mt.a.map(id=>esc(rr.names[id])).join(' &amp; '), B=mt.b.map(id=>esc(rr.names[id])).join(' &amp; ');
+      let right;
+      if(s.st==='done'){ done++; const W=s.g.losingTeam==='A'?s.g.teamB:s.g.teamA; right=`✔ <b>${esc(W.join(' & '))}</b> <span class="pill ${s.g.type}">${s.g.type}</span>`; }
+      else if(s.st==='playing') right='🎲 En juego';
+      else right=admin?`<button class="btn" style="padding:6px 12px;font-size:13px" data-act="rrStart" data-arg="${rr.id}|${ri}|${mi}">▶ Iniciar mesa</button>`:'⏳ Pendiente';
+      return `<div style="border-top:1px solid var(--line);padding:8px 0"><div style="font-size:13px">${A} <span class="muted">vs</span> ${B}</div><div style="margin-top:6px;font-size:13px">${right}</div></div>`;
+    }).join('');
+    return {ri, html:`<details style="margin-bottom:6px"><summary style="cursor:pointer;padding:6px 0;font-weight:700">Ronda ${ri+1}</summary>${rows}${r.rest.length?`<p class="muted" style="margin:6px 0 0">😴 Descansa: ${r.rest.map(id=>esc(rr.names[id])).join(', ')}</p>`:''}</details>`};
+  });
+  const cur=rr.rounds.findIndex((r,ri)=>r.matches.some((mt,mi)=>rrMatchState(rr,ri,mi).st!=='done'));
+  const roundsHtml=rounds.map(x=>x.html.replace('<details style',(x.ri===cur?'<details open style':'<details style'))).join('');
+  const dg=S.games.filter(g=>g.rr && g.rr.rid===rr.id), rows=statsFrom(dg);
+  const un=(rr.unplayed||[]).map(u=>`${esc(rr.names[u.a])} &amp; ${esc(rr.names[u.b])}`).join(', ');
+  return `<div class="card"><p class="ttl">🔄 Round Robin · ${rr.players.length} jugadores · ${rr.rounds.length} rondas</p>
+    <p class="muted" style="margin-top:0">${done}/${total} partidas jugadas · a ${rr.limit+1}${rr.friendly?' · 🤝 amistoso':''}${rr.bet>0?` · cuota $${rr.bet}/mano`:''}</p>
+    ${un?`<p class="muted">⚠️ Sin poder jugar: ${un} (el total de parejas es impar y cada mesa usa 2).</p>`:''}
+    ${roundsHtml}${rows.length?`<p class="ttl" style="margin-top:12px">🏁 Tabla del Round Robin</p><div class="wrap-x"><table class="stat"><tr><th>Jugador</th><th>Jug</th><th>Gan</th><th>Per</th><th>Pts</th></tr>${statRows(rows,false)}</table></div>`:''}
+    ${admin?`<button class="btn danger full" style="margin-top:10px" data-act="rrDelete" data-arg="${rr.id}">🗑️ Borrar Round Robin</button>`:''}</div>`;
+}
+
+/* ---------- Registro ---------- */
+function registroTab(){
+  const admin=isAdmin(), day=currentDay(), dg=dayGamesOf(day), rows=statsFrom(dg), live=S.mesas.filter(m=>m.status==='live').length;
+  const nF=dg.filter(g=>g.friendly).length, todo=dg.filter(g=>!g.saved && !g.friendly);
+  let save='';
+  if(todo.length) save=`<div class="card"><p class="ttl">🏆 Guardar en el Ranking</p><p style="margin:0 0 10px;font-size:14px">${todo.length} partida${todo.length>1?'s':''} de este día por guardar.</p>${admin?(live?`<p class="muted">🎲 Hay ${live} mesa${live>1?'s':''} en juego. Termínalas para poder guardar.</p>`:''):'<p class="muted">El administrador las guarda en el Ranking.</p>'}${admin?`<button class="btn primary" ${live?'disabled':''} data-act="saveRanking">💾 Guardar en Ranking</button>`:''}</div>`;
+  else if(dg.some(g=>g.saved)) save=`<div class="card"><p style="margin:0">✅ Lo de este día ya está guardado en el Ranking.</p></div>`;
+  return `<div class="card"><label style="margin-top:0">Día</label><button type="button" class="cselbtn" data-act="pickDay">${day===dateKey(nowS())?'Hoy — ':''}${esc(dayLabel(day))}</button>
+    <p class="muted" style="margin:6px 0 10px">🌙 Lo jugado hasta las 6:00 AM cuenta para el día anterior.</p>
+    ${rows.length?`<div class="wrap-x"><table class="stat"><tr><th>Jugador</th><th>Jug</th><th>Gan</th><th>Per</th><th>Pts</th></tr>${statRows(rows,false)}</table></div>`:'<div class="empty">Sin partidas este día.</div>'}
+    ${nF?`<p class="muted">🤝 Incluye ${nF} amistosa${nF>1?'s':''}: se ven aquí, pero no pasan al Ranking.</p>`:''}</div>${save}
+    ${dg.length?`<div class="card"><p class="ttl">📋 Partidas del día (${dg.length})</p><div class="wrap-x"><table><tr><th>Parejas</th><th>Resultado</th><th></th></tr>${dg.slice().reverse().map(g=>{ const W=g.losingTeam==='A'?g.teamB:g.teamA, L=g.losingTeam==='A'?g.teamA:g.teamB;
+      return `<tr><td>${g.friendly?'🤝':(g.saved?'✅':'⏳')} ${esc(W.join(' & '))} <span class="muted">vs</span> ${esc(L.join(' & '))}<br><span class="muted">${timeOf(gms(g))}${(g.limit||100)!==100?' · a '+(g.limit+1):''}</span></td><td><span class="pill ${g.type}">${g.type}</span></td><td style="white-space:nowrap">${admin?`<a data-act="editGame" data-arg="${g.id}">✏️</a>${g.saved?'':` <a data-act="delGame" data-arg="${g.id}">🗑️</a>`}`:''}</td></tr>`; }).join('')}</table></div>
+      <p class="muted">🤝 amistosa · ⏳ por guardar en el Ranking · ✅ ya en el Ranking</p><button class="btn full" data-act="copySummary">💾 Copiar resumen del día</button></div>`:''}`;
+}
+function cuentasTab(){
+  const rows=balances(), admin=isAdmin();
+  return `<div class="card"><p class="ttl">Balance neto por jugador</p>${rows.length?`<table><tr><th>Jugador</th><th>Balance</th></tr>${rows.map(r=>`<tr><td>${esc(r.p)}</td><td style="font-weight:700;color:${r.v>0?'#7fe0b8':(r.v<0?'#f28b8b':'inherit')}">${r.v<0?'-':(r.v>0?'+':'')}$${Math.abs(r.v).toFixed(0)}</td></tr>`).join('')}</table>`:'<div class="empty">No hay cuotas registradas todavía.</div>'}
+    <p class="muted">Son cuentas entre amigos: FICHA solo suma y resta lo que ustedes acuerdan, no mueve dinero.</p>
+    ${admin?`<button class="btn danger full" data-act="resetCuentas">🔄 Resetear balance</button>`:''}</div>`;
+}
+function rankingTab(){
+  const nowY=new Date(nowS()).getFullYear(), saved=S.games.filter(g=>g.saved);
+  const years=[...new Set([nowY,...saved.map(g=>yearOf(gms(g)))])].sort((a,b)=>b-a);
+  const y=(S.rankYear && years.includes(S.rankYear)) ? S.rankYear : nowY, list=saved.filter(g=>yearOf(gms(g))===y), rows=statsFrom(list);
+  const days=new Set(list.map(g=>dateKey(gms(g)))).size;
+  return `<div class="card"><label style="margin-top:0">Año</label><button type="button" class="cselbtn" data-act="pickYear">${y}${y===nowY?' (actual)':''}</button>
+    <p class="muted" style="margin:10px 0">🔒 ${esc(S.group.name)} · ${y}: ${list.length} partida${list.length===1?'':'s'} en ${days} día${days===1?'':'s'}. Cada 1 de enero empieza un ranking nuevo y los años anteriores quedan guardados aquí.</p>
+    ${rows.length?`<div class="wrap-x"><table class="stat"><tr><th>Jugador</th><th>Jug</th><th>Gan</th><th>Per</th><th>%</th><th>Pts</th></tr>${statRows(rows,true)}</table></div>`:'<div class="empty">Aún no hay partidas en el ranking.</div>'}</div>`;
+}
+function grupoTab(){
+  const admin=isAdmin();
+  return `${admin?`<div class="card"><button class="btn primary" data-act="invite">👥 Invitar amigos</button><p class="muted" style="margin-bottom:0">Genera un código o un enlace para que se unan a este grupo.</p></div>`:''}
+    <div class="card"><p class="ttl">Jugadores (${S.players.length})</p>
+      ${S.players.length?S.players.map(p=>`<div class="row auto" style="justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)"><span>${p.uid?(present(p.uid)?'🟢':'⚪'):'○'} ${esc(p.name)} <span class="muted">${p.uid?'con app':'sin app'}</span></span><span>${!p.uid && !S.players.some(x=>x.uid===me())?`<button class="mini" data-act="claim" data-arg="${p.id}">Soy yo</button> `:''}${admin?`<button class="mini" data-act="delPlayer" data-arg="${p.id}">Quitar</button>`:''}</span></div>`).join(''):'<div class="empty">Aún no hay jugadores.</div>'}
+      ${admin?`<div class="row" style="margin-top:10px"><input type="text" data-draft="newPlayer" placeholder="Nombre del jugador" value="${esc(S.drafts.newPlayer||'')}" maxlength="30"><button class="btn" style="flex:none" data-act="addPlayer">+ Agregar</button></div><p class="muted">Aunque tus amigos no tengan la app, puedes agregarlos y anotarles sus partidas.</p>`:''}
+      ${!S.players.some(p=>p.uid===me())?`<button class="btn full" style="margin-top:8px" data-act="addMe">Agregarme como jugador</button>`:''}</div>
+    <div class="card"><p class="ttl">Miembros con cuenta (${S.members.length})</p>${S.members.map(m=>`<div style="padding:5px 0;border-top:1px solid var(--line)">${esc(m.name||'Jugador')} <span class="muted">${m.role==='admin'?'🛡️ Administrador':'Miembro'}</span></div>`).join('')}</div>
+    ${!admin?`<button class="btn danger full" data-act="leave">Salir del grupo</button>`:''}`;
+}
+
+/* ============================================================
+   PLAN Y AYUDA
+   ============================================================ */
+function planInfo(){
+  const p=plan();
+  if(p.kind==='premium') return showModal(`<h2>Premium ✓</h2><p class="muted">Tienes el Pase Premium (pago único). Puedes anotar, usar el Round Robin, editar puntos y crear varios grupos.</p><button class="btn full" data-act="closeModal">Cerrar</button>`);
+  if(p.kind==='trial') return showModal(`<h2>Prueba Premium</h2><p class="muted">Te quedan <b>${p.days} día${p.days===1?'':'s'}</b> con todo desbloqueado. Después vuelves al modo gratuito (tus datos se conservan). Con el Pase Premium (${PRICE}, pago único) lo conservas.</p><button class="btn full" data-act="help" data-arg="s5">Ver qué incluye cada plan</button><button class="btn full" style="margin-top:8px" data-act="closeModal">Cerrar</button>`);
+  showFreemium('todas las funciones de anotación');
+}
+function helpHtml(){
+  const L=Math.round(T.lease/60000), D=T.trialDays;
+  const sec=(id,title,body)=>`<details class="sec" id="${id}"><summary>${title}</summary><div class="body">${body}</div></details>`;
+  return `<h2>❓ Ayuda · Manual de usuario</h2><p class="muted" style="margin-top:0">Todo lo que necesitas para llevar tus partidas de dominó sin pelear por las cuentas 😉</p>
+  ${sec('s1','1. Primeros pasos',`<ol>
+    <li><b>Entra</b> con Google o con tu correo.</li>
+    <li><b>Crea un grupo:</b> en “Crear un grupo” escribe un nombre (por ejemplo “Los cuates del jueves”) y toca <i>Crear grupo</i>. Con tu primer grupo empiezas ${D} días de Premium gratis.</li>
+    <li><b>Agrega a los jugadores:</b> pestaña <i>Grupo</i> → escribe el nombre → <i>+ Agregar</i>. Aunque tus amigos no tengan la app, puedes anotarles sus partidas. Si ya tienen la app, cada quien toca <i>Soy yo</i> junto a su nombre.</li>
+    <li><b>Invita a tus amigos:</b> pestaña <i>Grupo</i> → <i>Invitar amigos</i> → <i>Compartir enlace</i> (o pásales el código). Ellos abren el enlace, inician sesión y entran al grupo: ven jugadores, mesas, Registro y Ranking.</li>
+    <li><b>Arma la primera mesa:</b> pestaña <i>Partida</i> → <i>Nueva mesa</i>: elige las dos parejas (4 jugadores), a cuántos puntos juegan (101, 151 o 201), si es amistosa y si hay cuota → <i>Iniciar partida</i>.</li>
+    <li><b>Anota:</b> quien juegue en la mesa toca <i>Tomar el control de la mesa</i> y empieza a registrar las manos.</li></ol>`)}
+  ${sec('s2','2. Anotación',`<ul>
+    <li><b>Registrar una mano:</b> escribe los puntos de cada pareja y toca <i>Registrar mano</i>. Puedes dejar una pareja en 0.</li>
+    <li><b>¿Quién pierde?</b> Pierde la primera pareja que se pasa del límite. A 101 puntos: al llegar a 101 o más. A 151: 151 o más. A 201: 201 o más.</li>
+    <li><b>Trancas:</b> FICHA no calcula las trancas ni cuenta fichas por ti. Si una mano termina en tranca, ustedes deciden cuántos puntos le tocan a cada pareja (según cómo lo jueguen en su mesa) y lo anotas como cualquier otra mano. La app solo suma.</li>
+    <li><b>Multiplicadores:</b> al terminar la mesa, el resultado depende de cuántos puntos llevaba la pareja <i>ganadora</i>:
+      <ul><li><b>Sencillo (×1):</b> llevaba más de la mitad del límite (a 101: 51 o más; a 151: 76 o más; a 201: 101 o más).</li>
+      <li><b>Doble (×2):</b> llevaba de 1 hasta la mitad del límite (a 101: de 1 a 50).</li>
+      <li><b>Triple (×3):</b> llevaba 0 puntos.</li></ul>
+      En el Ranking, cada ganador suma +1, +2 o +3 y cada perdedor resta lo mismo. Si hay cuota, el pago se multiplica igual.</li>
+    <li><b>Deshacer:</b> si te equivocaste, toca <i>↩️ Deshacer última mano</i>. Solo lo ve quien tiene el control de la mesa y quita la última mano; puedes tocarlo varias veces para ir hacia atrás.</li>
+    <li><b>Ya terminó la mesa y había un error:</b> el administrador lo corrige en <i>Registro</i> con ✏️ (requiere Premium).</li>
+    <li><b>Registro y Ranking:</b> las mesas terminadas aparecen en <i>Registro</i>. Cuando acaben todas, el administrador toca <i>Guardar en Ranking</i>. Las amistosas se ven en Registro pero no pasan al Ranking. Lo jugado hasta las 6:00 AM cuenta para el día anterior.</li></ul>`)}
+  ${sec('s3','3. Round Robin',`<ul>
+    <li>Es el torneo “todos contra todos” con compañeros que cambian. Lo crea el administrador en <i>Partida</i> → <i>Round Robin</i> (requiere Premium o la prueba). Marca quiénes juegan (de 4 a 32) y toca <i>Generar rondas</i>.</li>
+    <li><b>Cada pareja de compañeros juega una sola vez.</b> La app calcula sola las rondas y arma las mesas de cada una.</li>
+    <li><b>Los descansos:</b> si hay más jugadores de los que caben en las mesas, los que sobran descansan en esa ronda. La app va rotando para que nadie descanse de más.</li>
+    <li>Si el total de parejas posibles es impar, una pareja no alcanzará a jugar (cada mesa usa 2 parejas). La app te dice cuál es.</li>
+    <li>Toca <i>▶ Iniciar mesa</i> en cada partido: se crea la mesa de ese partido. Al terminar se marca ✔ y la tabla del torneo se actualiza. Puedes dejar rondas sin jugar.</li></ul>`)}
+  ${sec('s4','4. El Candado de Mesa',`<ul>
+    <li><b>Solo una persona anota cada mesa a la vez.</b> Así nadie se pisa los puntos.</li>
+    <li><b>Cómo se toma el control:</b> quienes juegan en la mesa (o el administrador) ven <i>✋ Tomar el control de la mesa</i> (requiere Premium). <b>El primero que lo toque</b> se vuelve el Anotador Oficial. Los demás ven “<i>Fulano está anotando esta mesa</i>” y la mesa queda en solo lectura para ellos.</li>
+    <li><b>Ceder control:</b> si ya no quieres anotar, toca <i>Ceder control</i> y otro puede tomar la mesa.</li>
+    <li><b>Administrador:</b> ve quién anota cada mesa y puede <i>Revocar control</i>, asignarla a otra persona o tomarla él.</li>
+    <li><b>Si el anotador se desconecta:</b> si cierra la app, pierde internet o se le apaga el teléfono y pasan <b>${L} minutos</b> sin actividad, el candado se libera solo y todos ven “<i>La mesa está libre, alguien más puede tomar el control</i>”. Mientras la app siga abierta, el candado se renueva solo, aunque una mano tarde mucho.</li>
+    <li><b>Al terminar la mesa:</b> el candado se quita solo y todos vuelven a solo lectura.</li>
+    <li>Los avisos aparecen dentro de la app (no son notificaciones al teléfono).</li></ul>`)}
+  ${sec('s5','5. Plan Freemium',`<ul>
+    <li><b>Gratis:</b> ver tus grupos, el Registro, el Ranking y las mesas en solo lectura. También puedes unirte a grupos con una invitación y crear 1 grupo.</li>
+    <li><b>Prueba de ${D} días:</b> al crear tu primer grupo o usar el Round Robin recibes ${D} días de Premium con todo desbloqueado. Después vuelves al modo gratuito (tus datos se conservan).</li>
+    <li><b>Pase Premium (${PRICE}, pago único):</b> desbloquea <i>Tomar el control de la mesa</i> y anotar, crear mesas, el Round Robin, editar puntos y crear varios grupos. Se paga una sola vez.</li>
+    <li>Tu plan aparece en la etiqueta de arriba. ${PURCHASE_ENABLED?'':'El pago dentro de la app estará disponible muy pronto.'}</li></ul>`)}
+  ${sec('s6','6. Aviso legal',`<p>FICHA es una herramienta para llevar el <b>registro de puntos y cuentas</b> entre amigos. <b>No procesa, gestiona ni recibe apuestas ni pagos de dinero real</b> entre jugadores. La opción de “cuota” solo anota una cantidad que ustedes acuerdan; cualquier pago o cobro se hace fuera de la app y bajo su propia responsabilidad.</p>
+    <p>FICHA no es una casa de apuestas ni un juego de azar con dinero. Úsala con responsabilidad y respeta las leyes de tu país. El Pase Premium es un pago único por las funciones de la app, no por jugar ni apostar.</p>`)}
+  <button class="btn full" style="margin-top:12px" data-act="closeModal">Cerrar</button>`;
+}
+function showHelp(open){ showModal(helpHtml(),true); if(open){ const d=document.getElementById(open); if(d){ d.open=true; d.scrollIntoView(); } } }
+
+/* ============================================================
+   EVENTOS
+   ============================================================ */
+const dayItems = () => daysList().map(k=>({ value:k, label:(k===dateKey(nowS())?'Hoy — ':'')+dayLabel(k)+(S.games.some(g=>!g.saved&&!g.friendly&&dateKey(gms(g))===k)?' ⏳':'') }));
+const LIMITS=[{value:100,label:'A 101 puntos'},{value:150,label:'A 151 puntos'},{value:200,label:'A 201 puntos'}];
+const ACTIONS={
+  google:doGoogle, emailGo:doEmail, resetPw:doReset, logout:()=>signOut(auth), toggleAuth:()=>{ S.authMode=S.authMode==='login'?'signup':'login'; render(); },
+  help:a=>{ closeModal(); showHelp(a); }, closeModal, closePick, confirmYes:()=>{ const f=CONFIRM; CONFIRM=null; closeModal(); if(f) f(); },
+  planInfo, buyPremium, openGroup:a=>openGroup(a), backGroups:()=>{ closeGroup(); render(); },
+  createGroup, joinCode:()=>joinWithCode(S.drafts.joinCode), tab:a=>{ S.tab=a; render(); window.scrollTo(0,0); },
+  addPlayer, addMe, claim:a=>claimPlayer(a), delPlayer:a=>delPlayer(a), dismissLink:()=>{ S.dismissLink=true; render(); },
+  invite:()=>openInvite(), shareInvite:a=>shareInvite(a), copyInvite:a=>copyText(inviteLink(a),'Enlace copiado'), copyCode:a=>copyText(a,'Código copiado'),
+  regenInvite:()=>askConfirm('El código anterior dejará de servir. ¿Generar uno nuevo?', async ()=>{ const c=await newInvite(); if(c) setTimeout(()=>openInvite(c),50); }),
+  leave:leaveGroup,
+  pickPlayer:k=>{ const busy=busyPids(), chosen=Object.entries(S.form).filter(([x,v])=>['a1','a2','b1','b2'].includes(x)&&x!==k&&v).map(([,v])=>v);
+    openPick('Elegir jugador',[{value:'',label:'-- elegir --'},...S.players.map(p=>({ value:p.id, label:p.name+(busy.has(p.id)?' (jugando)':''), disabled:busy.has(p.id)||chosen.includes(p.id) }))],S.form[k],v=>{ S.form[k]=v; render(); }); },
+  pickLimit:()=>openPick('Juego a',LIMITS,S.form.limit,v=>{ S.form.limit=v; render(); }),
+  rrLimitPick:()=>openPick('Juego a',LIMITS,S.rr.limit,v=>{ S.rr.limit=v; render(); }),
+  startMesa, take:a=>takeControl(a), ceder:a=>ceder(a), revoke:a=>revoke(a), assign:a=>{ const [m,u]=a.split('|'); assign(m,u); }, score:a=>scoreHand(a), undo:a=>undoHand(a),
+  rrOpen, rrClose:()=>{ S.rr.open=false; render(); }, rrToggle:a=>{ S.rr.sel.has(a)?S.rr.sel.delete(a):S.rr.sel.add(a); render(); },
+  rrAll:()=>{ S.rr.sel=new Set(S.players.map(p=>p.id)); render(); }, rrNone:()=>{ S.rr.sel=new Set(); render(); },
+  rrGenerate, rrStart:a=>rrStart(a), rrDelete:a=>rrDelete(a),
+  pickDay:()=>openPick('Día',dayItems(),currentDay(),v=>{ S.histDay=v; render(); }),
+  pickYear:()=>{ const nowY=new Date(nowS()).getFullYear(), ys=[...new Set([nowY,...S.games.filter(g=>g.saved).map(g=>yearOf(gms(g)))])].sort((a,b)=>b-a); openPick('Año',ys.map(y=>({value:y,label:y+(y===nowY?' (actual)':'')})),S.rankYear||nowY,v=>{ S.rankYear=v; render(); }); },
+  saveRanking, editGame:a=>editGame(a), applyEdit, delGame:a=>delGame(a), copySummary, resetCuentas
+};
+document.addEventListener('click',e=>{
+  const pk=e.target.closest('[data-pick]');
+  if(pk){ const it=PICK.items[+pk.dataset.pick]; closePick(); if(it && !it.disabled) PICK.cb(it.value); return; }
+  if(e.target.id==='pickOverlay') return closePick();
+  if(e.target.id==='overlay') return closeModal();
+  const el=e.target.closest('[data-act]'); if(!el) return;
+  const A=ACTIONS[el.dataset.act]; if(A){ e.preventDefault(); A(el.dataset.arg,el); }
+});
+document.addEventListener('input',e=>{ const k=e.target.dataset && e.target.dataset.draft; if(k) S.drafts[k]=e.target.value; });
+document.addEventListener('change',e=>{
+  const c=e.target.dataset && e.target.dataset.chk; if(!c) return;
+  if(c==='friendly') S.form.friendly=e.target.checked; else if(c==='bet') S.form.bet=e.target.checked;
+  else if(c==='rrfriendly') S.rr.friendly=e.target.checked; else if(c==='rrbet') S.rr.bet=e.target.checked;
+  render();
+});
+
+/* ============================================================
+   ARRANQUE (la app inicia vacía: no hay datos de ejemplo)
+   ============================================================ */
+(function init(){
+  const j=new URLSearchParams(location.search).get('join');
+  if(j){ S.pendingJoin=j.toUpperCase(); try{ sessionStorage.setItem('ficha_join',S.pendingJoin); }catch(e){} history.replaceState(null,'',location.pathname); }
+  else{ try{ S.pendingJoin=sessionStorage.getItem('ficha_join'); }catch(e){} }
+  onAuthStateChanged(auth, async user=>{
+    S.user=user; resetAll(); S.ready=false; S.joining=false;
+    if(!user){ S.ready=true; render(); return; }
+    try{ await ensureUserDoc(); listenUser(); }catch(e){ fail(e); }
+    S.ready=true; render();
+  });
+  render();
+})();
+
+</script>
+</body>
+</html>
